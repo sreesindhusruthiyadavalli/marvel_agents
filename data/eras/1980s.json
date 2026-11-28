@@ -1,0 +1,81 @@
+{
+    "era": "1980-1989",
+    "social_issues": [
+        {
+            "name": "AIDS Crisis",
+            "key_events": [
+                "First cases identified (1981)",
+                "CDC acknowledges 'gay-related immune deficiency' (1982)",
+                "Named 'AIDS' (1986)",
+                "Ryan White case (1984-88) — teenager discriminated against",
+                "HIV/AIDS becomes 'the gay plague' in media"
+            ],
+            "cultural_tone": "Stigma, government inaction, 'it only affects them', activism (ACT UP forms 1987)",
+            "language_of_the_era": [
+                "the gay plague",
+                "4-Homes (Homosexuals, Heroin users, Hemophiliacs, Heterosexual spouses)",
+                "crisis",
+                "stigma"
+            ]
+        },
+        {
+            "name": "Cold War & Nuclear Fear",
+            "key_events": [
+                "Soviet invasion of Afghanistan (1979)",
+                "Chernobyl (1986)",
+                "Reagan 'Evil Empire' speech (1983)",
+                "SDI / 'Star Wars' (1983)",
+                "Reykjavik Summit (1986)"
+            ],
+            "cultural_tone": "Nuclear annihilation is a real possibility, not a theory. 'The end of the world' is a Saturday morning cartoon premise.",
+            "language_of_the_era": [
+                "the evil empire",
+                "nuclear winter",
+                "mutual assured destruction",
+                "the end is near"
+            ]
+        },
+        {
+            "name": "Reaganomics & Inequality",
+            "key_events": [
+                "Tax cuts (1981, 1986)",
+                "Deregulation",
+                "Homelessness crisis (Haiti, LA)",
+                "Crack epidemic begins (mid-1980s)"
+            ],
+            "cultural_tone": "'Trickle down', the 'new poor', individual responsibility vs. safety net",
+            "language_of_the_era": [
+                "the new poor",
+                "welfare queen",
+                "trickle down",
+                "individual responsibility"
+            ]
+        },
+        {
+            "name": "Women's Rights & Second Wave",
+            "key_events": [
+                "Roe v. Wade (1973, still active)",
+                "Equal Rights Amendment fight",
+                "Gloria Steinem era",
+                "#MeToo precursor: 'Name the Name' (1991, but building)"
+            ],
+            "cultural_tone": "Workplace equality, reproductive rights, 'the personal is political'",
+            "language_of_the_era": [
+                "sisterhood",
+                "the personal is political",
+                "choice",
+                "equal pay"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Dark Phoenix Saga (1980) — Jean Grey's death",
+        "Days of Future Past (1981) — dystopian future, Sentinels",
+        "Secret Wars (1984-85) — Beyonder, symbiote costume",
+        "Mutant Massacre (1986) — Morlocks killed",
+        "Fall of the Mutants (1987) — X-Men killed in Dallas",
+        "Kraven's Last Hunt (1987) — Spider-Man",
+        "Armor Wars (1988) — Iron Man vs. his own tech",
+        "X-Cutioner's Song (1989) — Legacy Virus"
+    ]
+}

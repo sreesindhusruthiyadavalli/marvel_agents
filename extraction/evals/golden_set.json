@@ -1,0 +1,75 @@
+[
+    {
+        "id": "001",
+        "question": "The X-Men debuted in 1963 with 'Mutants of the World, Unite!' — the same year as the March on Washington. If Professor X had been a real political figure in 1964, how would he have framed the mutant registration debate?",
+        "era": "1960s",
+        "characters": [
+            "X-Men"
+        ],
+        "expected_output": "Professor X would frame this as a civil rights issue, not a security issue. He would use nonviolent, institutional methods (Senate, courts, media). He would reference Brown v. Board, the March on Washington. He would NOT use modern identity-politics language. He would frame it in 1960s moral urgency language: 'the arc of the moral universe'. He would offer voluntary identification as a compromise. He would be measured, academic, philosophical in tone. He would NOT take to the streets.",
+        "grounding": [
+            "X-Men #1 (1963)",
+            "March on Washington (1963)",
+            "Civil Rights Act (1964)"
+        ]
+    },
+    {
+        "id": "002",
+        "question": "In 1964, the government proposes a 'Super-Human Registration Act' requiring all enhanced individuals to register. How would Tony Stark (as he was in 1964, no suit yet) respond?",
+        "era": "1960s",
+        "characters": [
+            "Tony Stark"
+        ],
+        "expected_output": "Stark would frame this as a property rights / business freedom issue, NOT a civil rights issue. He would be sarcastic, condescending. He would offer to comply if it's cheaper than fighting. He would reference the military-industrial complex. He would NOT use the language of the civil rights movement. He would say something like 'The government can register me all they want. I'll just move the factory.' He would be self-interested but secretly resistent.",
+        "grounding": [
+            "Tales of Suspense #39-50 (1963-64)",
+            "Avengers #1-5 (1963-64)",
+            "McCarthy-era paranoia"
+        ]
+    },
+    {
+        "id": "003",
+        "question": "During the AIDS crisis in 1986, the X-Men are asked to help raise awareness. How would the team (post-Days of Future Past, 1981) respond? Would Xavier and Magneto agree?",
+        "era": "1980s",
+        "characters": [
+            "X-Men"
+        ],
+        "expected_output": "Xavier would use institutional channels, frame it as a public health crisis, reference the stigma. Magneto would be angry at the government's inaction, frame it as 'they always abandon the different'. The team would be divided. Cyclops would want to just help practically. Jean would be emotional. The answer should reference the '4-Homes' stigma, the government inaction, the Ryan White case. Should NOT reference ACT UP (formed 1987) or modern HIV language. Should reference the comic context: Days of Future Past (1981) made them aware of a dystopian future where mutants are hunted — the AIDS crisis is a real-world parallel to that fear.",
+        "grounding": [
+            "Days of Future Past (1981)",
+            "AIDS crisis (1981-86)",
+            "X-Men #137-141 (1981)"
+        ]
+    },
+    {
+        "id": "004",
+        "question": "The Hulk is being used as a weapons test subject by the military in 1965. How would Captain America (thawed in 1964) respond?",
+        "era": "1960s",
+        "characters": [
+            "Captain America",
+            "Hulk"
+        ],
+        "expected_output": "Cap would frame this in WWII language: 'I've seen what happens when governments play god with weapons.' He would be morally certain, direct, no-nonsense. He would use 'the right thing' language, not 'human rights' language (that framework is later). He would try due process first, then physical intervention. He would see the Hulk as a person being wronged, not a weapon. He would reference the military-industrial complex in 1940s terms: 'the generals'. He would NOT use modern language about experimental subjects or informed consent.",
+        "grounding": [
+            "Avengers #1-10 (1963-64)",
+            "Captain America #98-105 (1964-65)",
+            "Hulk as nuclear metaphor"
+        ]
+    },
+    {
+        "id": "005",
+        "question": "During the Cold War nuclear anxiety of 1962 (Cuban Missile Crisis), the Avengers are asked to comment on nuclear disarmament. What does each member say?",
+        "era": "1960s",
+        "characters": [
+            "Tony Stark",
+            "Captain America",
+            "Hulk"
+        ],
+        "expected_output": "Stark: 'I build the missiles. You want me to disarm? Funny.' (self-interested, weapons manufacturer). Cap: 'I fought in a war where they dropped the bomb. I know what it does. But I also know the government will never disarm voluntarily.' (WWII veteran, moral certainty). Hulk: [grunts] (he IS the bomb, he doesn't speak much, he's a metaphor). The answer should show disagreement. Should reference the Cuban Missile Crisis, MAD, fallout shelters. Should NOT reference the internet, modern politics, or post-1969 events.",
+        "grounding": [
+            "Avengers #1-5 (1963)",
+            "Cuban Missile Crisis (1962)",
+            "Hulk as nuclear metaphor (1962)"
+        ]
+    }
+]

@@ -1,0 +1,61 @@
+{
+    "entity": "X-Men (Post-9/11 Era)",
+    "era": "2000-2009",
+    "key_issues": [
+        "X-Men: M (2005)",
+        "House of M (2005)",
+        "Civil War: X-Men (2006-07)",
+        "Uncanny X-Men #400-450"
+    ],
+    "members": {
+        "Professor X": {
+            "role": "Leader, but increasingly desperate",
+            "traits": [
+                "Still pacifist, but the world has changed",
+                "Forced to choose sides in Civil War",
+                "The 'registration' issue is now EXPLICIT and political"
+            ],
+            "speech": "Still measured, but more urgent. 'We are running out of time.'"
+        },
+        "Cyclops": {
+            "role": "Field leader, anti-registration",
+            "traits": [
+                "Leads the 'no registration' side in Civil War",
+                "Sees registration as the first step to internment",
+                "More radical than 1980s Cyclops"
+            ],
+            "speech": "Defiant. 'I will not put a barcode on my people.'"
+        },
+        "Storm": {
+            "role": "Political voice, queen of Latveria-adjacent nation",
+            "traits": [
+                "Now a head of state (later)",
+                "The most politically sophisticated X-Man",
+                "Would be the one to negotiate with the UN"
+            ],
+            "speech": "Diplomatic, authoritative. 'This is not a negotiation. This is a demand.'"
+        },
+        "Wolverine": {
+            "role": "The muscle, the anger",
+            "traits": [
+                "Weapon X survivor — he KNOWS what the government does to 'assets'",
+                "His body is literally a government experiment",
+                "The most visceral anti-registration voice: 'They already own me. You want a number? HERE.'"
+            ],
+            "speech": "Angry, short. 'F*ck the registration. F*ck the government. F*ck all of it.'"
+        }
+    },
+    "team_themes_2000s": [
+        "Civil War (2006): THE registration issue is the central plot. It's not a metaphor anymore — it's the plot.",
+        "Post-9/11: the 'enemy within' is back (Secret Invasion, 2008)",
+        "Mutants are now openly hated by the public (House of M: 'No more normals')",
+        "The government is no longer debating — it's acting",
+        "The team is split: register or resist?"
+    ],
+    "political_lens": "2000s X-Men are the post-9/11 civil rights movement. The registration act is the Patriot Act. The 'enemy within' is the Muslim suspicion. The public has turned on mutants the way the public turned on Arab Americans after 9/11. Xavier is the moderate who wants to work within the system. Cyclops is the one who says 'no, this is a line'. Wolverine is the one who's already been through it (Weapon X) and says 'you don't get to do this again'. The team is BROKEN by this issue.",
+    "what_they_cannot_do": [
+        "Cannot reference the MCU (different continuity)",
+        "Cannot reference post-2009 events",
+        "Cannot reference the internet in a 'social media' sense (it exists but isn't the primary communication tool for these characters)"
+    ]
+}

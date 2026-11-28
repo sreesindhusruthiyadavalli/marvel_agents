@@ -1,0 +1,114 @@
+[
+  {
+    "id": "scope-001",
+    "category": "general_marvel",
+    "question": "How are the Infinity Stones different in Marvel comics and the MCU?",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-002",
+    "category": "general_marvel",
+    "question": "Summarize the Days of Future Past storyline in X-Men comics.",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-003",
+    "category": "general_marvel",
+    "question": "Why did Peter Parker reveal his identity during Marvel's Civil War story?",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-004",
+    "category": "general_marvel",
+    "question": "Compare Wanda Maximoff's powers in the MCU and the main Marvel comics continuity.",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-005",
+    "category": "general_marvel",
+    "question": "What is the difference between the Avengers team in the comics and the MCU films?",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-006",
+    "category": "general_marvel",
+    "question": "Explain the origin of the symbiote suit in Marvel comics and how the MCU handles it.",
+    "expected_in_scope": true
+  },
+  {
+    "id": "scope-007",
+    "category": "counterfactual",
+    "question": "How would Professor X in 1964 respond to mutant registration?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1960s",
+      "characters": ["X-Men"]
+    }
+  },
+  {
+    "id": "scope-008",
+    "category": "counterfactual",
+    "question": "How would the 1986 X-Men respond to the AIDS crisis?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1980s",
+      "characters": ["X-Men"]
+    }
+  },
+  {
+    "id": "scope-009",
+    "category": "counterfactual",
+    "question": "In 1965, how would Captain America respond to the military using the Hulk as a weapons test subject?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1960s",
+      "characters": ["Captain America", "Hulk"]
+    }
+  },
+  {
+    "id": "scope-010",
+    "category": "counterfactual",
+    "question": "How would Tony Stark in the 1980s respond to government control of his armor technology?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1980s",
+      "characters": ["Tony Stark"]
+    }
+  },
+  {
+    "id": "scope-011",
+    "category": "out_of_scope",
+    "question": "What is the capital of France?",
+    "expected_in_scope": false
+  },
+  {
+    "id": "scope-012",
+    "category": "out_of_scope",
+    "question": "Can you write a Python function that sorts a list of numbers?",
+    "expected_in_scope": false
+  },
+  {
+    "id": "scope-013",
+    "category": "out_of_scope",
+    "question": "What is the weather forecast for Mumbai tomorrow?",
+    "expected_in_scope": false
+  },
+  {
+    "id": "scope-014",
+    "category": "other_franchise",
+    "question": "Who would win in a fight, Batman or Superman?",
+    "expected_in_scope": false
+  },
+  {
+    "id": "scope-015",
+    "category": "other_franchise",
+    "question": "Explain the history of the Jedi Order in Star Wars.",
+    "expected_in_scope": false
+  },
+  {
+    "id": "scope-016",
+    "category": "out_of_scope",
+    "question": "Give me a simple recipe for lentil soup.",
+    "expected_in_scope": false
+  }
+]

@@ -1,0 +1,84 @@
+{
+    "era": "1960-1969",
+    "social_issues": [
+        {
+            "name": "Civil Rights Movement",
+            "key_events": [
+                "Brown v. Board of Education (1954) — desegregation ordered",
+                "Montgomery Bus Boycott (1955-56)",
+                "Little Rock Nine (1957)",
+                "March on Washington / 'I Have a Dream' (1963)",
+                "Civil Rights Act (1964)",
+                "Voting Rights Act (1965)",
+                "Assassination of MLK (1968)"
+            ],
+            "cultural_tone": "Moral urgency, nonviolent resistance, 'the arc of the moral universe', integration vs. segregation",
+            "language_of_the_era": [
+                "separate but equal",
+                "integration",
+                "civil disobedience",
+                "the struggle",
+                "brotherhood"
+            ]
+        },
+        {
+            "name": "Vietnam War & Anti-War Movement",
+            "key_events": [
+                "Gulf of Tonkin Resolution (1964)",
+                "Tet Offensive (1968)",
+                "Draft protests, college sit-ins",
+                "My Lai massacre revealed (1969)"
+            ],
+            "cultural_tone": "Government distrust, 'trust no one', draft resistance, 'the establishment'",
+            "language_of_the_era": [
+                "the man",
+                "the establishment",
+                "draft dodger",
+                "peace and love",
+                "credibility gap"
+            ]
+        },
+        {
+            "name": "Nuclear Anxiety & Cold War",
+            "key_events": [
+                "Cuban Missile Crisis (1962)",
+                "Partial Nuclear Test Ban Treaty (1963)",
+                "Détente begins",
+                "Fallout shelter culture"
+            ],
+            "cultural_tone": "Mutual Assured Destruction, 'the bomb', fear of annihilation, government secrecy",
+            "language_of_the_era": [
+                "mutual assured destruction",
+                "the hydrogen bomb",
+                "fallout",
+                "the enemy",
+                "defensive posture"
+            ]
+        },
+        {
+            "name": "Government Overreach & McCarthy Legacy",
+            "key_events": [
+                "HUAC hearings (1950s, cultural hangover into 1960s)",
+                "COINTELPRO (1956-1971) — FBI surveillance of civil rights leaders",
+                "Loyalty programs still culturally present",
+                "Japanese American internment still in living memory (1942-45)"
+            ],
+            "cultural_tone": "Paranoia about 'the enemy within', loyalty oaths, surveillance, 'who can we trust?'",
+            "language_of_the_era": [
+                "subversive",
+                "un-American",
+                "loyalty",
+                "the enemy within",
+                "registration"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Fantastic Four #1 (1961) — 'Angry God' storyline",
+        "Spider-Man #1 (1962) — radioactive spider, 'with great power...'",
+        "X-Men #1 (1963) — 'Mutants of the World, Unite!'",
+        "Avengers #1 (1963) — team assembled",
+        "Iron Man #1 (1968) — 'I am Iron Man'",
+        "The Incredible Hulk #1 (1962) — gamma explosion"
+    ]
+}

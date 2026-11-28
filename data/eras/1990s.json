@@ -1,0 +1,79 @@
+{
+    "era": "1990-1999",
+    "social_issues": [
+        {
+            "name": "Post-Cold War & 'End of History'",
+            "key_events": [
+                "Berlin Wall falls (1989)",
+                "Soviet Union dissolves (1991)",
+                "Gulf War (1991)",
+                "Bosnia genocide (1992-95)",
+                "'The End of History' (Fukuyama, 1992)"
+            ],
+            "cultural_tone": "Triumphalism, then confusion: 'Who's the enemy now?'",
+            "language_of_the_era": [
+                "the end of history",
+                "peace dividend",
+                "humanitarian intervention",
+                "the new world order"
+            ]
+        },
+        {
+            "name": "Internet & Information Revolution",
+            "key_events": [
+                "World Wide Web goes public (1991)",
+                "Napster (1999)",
+                "Dot-com boom",
+                "First search engines"
+            ],
+            "cultural_tone": "Utopian then paranoid, 'information wants to be free', surveillance anxiety",
+            "language_of_the_era": [
+                "cyberspace",
+                "the information superhighway",
+                "open source",
+                "digital divide"
+            ]
+        },
+        {
+            "name": "Identity Politics & Queer Rights",
+            "key_events": [
+                "Stone Wall anniversary (1970, but movement peaks 1990s)",
+                "Don't Ask Don't Tell (1993)",
+                "Queer Nation protests",
+                "Identity politics enters mainstream discourse"
+            ],
+            "cultural_tone": "Visibility, 'coming out', intersectionality emerging",
+            "language_of_the_era": [
+                "queer",
+                "identity",
+                "representation",
+                "the personal is political (still)"
+            ]
+        },
+        {
+            "name": "Corporate Power & Deregulation",
+            "key_events": [
+                "Telecom deregulation (1996)",
+                "Enron (building to 2001)",
+                "Dot-com泡沫",
+                "Globalization accelerates"
+            ],
+            "cultural_tone": "The corporation as the new state, 'shareholder value', anti-corporate protest emerging",
+            "language_of_the_era": [
+                "corporate responsibility",
+                "globalization",
+                "the bottom line",
+                "stakeholder"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Onslaught (2001, building from 1999)",
+        "House of M (2005, but X-Men 90s sets up)",
+        "X-Men: Legacy Virus (1994) — HIV in mutant world",
+        "Ultimate Spider-Man (1999) — Miller reimagines for new era",
+        "Marvel Knights (1998) — mature readers line launches",
+        "Wolverine: Origins (1997) — retroactive continuity",
+        "The Incredible Hulk: Gray Hulk (1990s) — 'Joe Fixit', working class"
+    ]
+}

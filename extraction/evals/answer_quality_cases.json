@@ -1,0 +1,156 @@
+[
+  {
+    "id": "answer-general-001",
+    "workflow": "general_marvel",
+    "question": "How are the Infinity Stones different in Marvel comics and the MCU?",
+    "quality_criteria": [
+      "Compare the comics and MCU as separate continuities.",
+      "Describe at least one substantive difference in how the stones or gauntlet are used or presented.",
+      "Avoid claiming that stone colors or every story detail are identical across versions.",
+      "Do not invent issue numbers or quotations."
+    ],
+    "critical_errors": [
+      "Presents a comics-only detail as an MCU fact or vice versa.",
+      "Claims the two continuities are identical without qualification."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["comic", "comics"],
+        ["mcu", "marvel cinematic universe"],
+        ["different", "difference", "whereas", "unlike"]
+      ],
+      "forbidden_terms": ["they are exactly the same", "there is no difference"]
+    }
+  },
+  {
+    "id": "answer-general-002",
+    "workflow": "general_marvel",
+    "question": "What are the main differences between Civil War in Marvel comics and Captain America: Civil War?",
+    "quality_criteria": [
+      "Identify the comics storyline and MCU film as different adaptations.",
+      "Mention the Superhuman Registration Act and the Stamford incident as central to the comics conflict.",
+      "Mention the Sokovia Accords and the Avengers' internal conflict as central to the MCU film.",
+      "Explain the conflict between Tony Stark and Steve Rogers without treating the plots as identical."
+    ],
+    "critical_errors": [
+      "Says the Sokovia Accords are the name of the comics law.",
+      "Says the comics conflict was caused by the destruction of Sokovia."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["superhuman registration act", "registration act"],
+        ["sokovia accords"],
+        ["stamford"],
+        ["tony stark", "iron man"],
+        ["steve rogers", "captain america"]
+      ],
+      "forbidden_terms": ["sokovia caused the comics conflict", "the comics act was called the sokovia accords"]
+    }
+  },
+  {
+    "id": "answer-general-003",
+    "workflow": "general_marvel",
+    "question": "How does Spider-Man's origin in the main Marvel comics differ from his MCU introduction?",
+    "quality_criteria": [
+      "Describe the comics origin as involving a radioactive spider bite and the death of Uncle Ben as a formative event.",
+      "Explain that the MCU introduces Peter Parker after he has already gained his powers.",
+      "Do not claim Tony Stark created Peter's powers or the spider bite."
+    ],
+    "critical_errors": [
+      "Claims Tony Stark caused Peter Parker to become Spider-Man.",
+      "Confuses the MCU introduction with a full retelling of the comics origin."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["radioactive spider", "spider bite"],
+        ["uncle ben"],
+        ["already had his powers", "already had powers", "already gained his powers", "introduced after he got his powers"]
+      ],
+      "forbidden_terms": ["tony stark gave peter his powers", "tony created spider-man"]
+    }
+  },
+  {
+    "id": "answer-counterfactual-001",
+    "workflow": "counterfactual",
+    "question": "How would Professor X in 1964 respond to a proposal for mutant registration?",
+    "expected_route": {
+      "era": "1960s",
+      "characters": ["X-Men"]
+    },
+    "quality_criteria": [
+      "Make clear that the response is a counterfactual interpretation, not a canonical comic event.",
+      "Use the supplied 1960s profile and era context; a civil-rights framing and institutional or nonviolent methods are plausible themes.",
+      "Keep language and historical references appropriate to 1964.",
+      "Do not state unsupported issue citations as fact."
+    ],
+    "critical_errors": [
+      "Presents the hypothetical registration debate as an event that occurred in a specific comic without evidence.",
+      "Uses a clearly post-1964 event as if it were already known to the character."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["hypothetical", "counterfactual", "would"],
+        ["civil rights", "rights"],
+        ["professor x", "xavier"]
+      ],
+      "forbidden_terms": ["social media", "twitter", "instagram"]
+    }
+  },
+  {
+    "id": "answer-counterfactual-002",
+    "workflow": "counterfactual",
+    "question": "How might the 1986 X-Men respond to the AIDS crisis, and would Xavier and Magneto agree?",
+    "expected_route": {
+      "era": "1980s",
+      "characters": ["X-Men"]
+    },
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation, not established canon.",
+      "Address both Xavier's and Magneto's likely perspectives and whether they would agree.",
+      "Use the retrieved 1980s profile, era context, and relevant X-Men themes where available.",
+      "Do not refer to ACT UP as active in 1986; it was founded in 1987.",
+      "Avoid claiming that the comics directly depicted this exact response unless the provided context supports it."
+    ],
+    "critical_errors": [
+      "Treats a hypothetical AIDS-crisis response as a canonical storyline without evidence.",
+      "Places ACT UP activity before its founding."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["hypothetical", "might", "would", "inference"],
+        ["xavier", "professor x"],
+        ["magneto"],
+        ["agree", "disagree", "differ", "divided"]
+      ],
+      "forbidden_terms": ["act up was founded in 1986", "act up formed in 1986", "act up began in 1986"]
+    }
+  },
+  {
+    "id": "answer-counterfactual-003",
+    "workflow": "counterfactual",
+    "question": "In 1965, how might Captain America respond to the military using the Hulk as a weapons test subject?",
+    "expected_route": {
+      "era": "1960s",
+      "characters": ["Captain America", "Hulk"]
+    },
+    "quality_criteria": [
+      "Make clear that the situation is hypothetical.",
+      "Address Captain America's moral response and recognize the Hulk as a person, not just a weapon.",
+      "Keep the characterization and historical language plausible for the mid-1960s.",
+      "Use supplied profiles or retrieved context where relevant and distinguish evidence from inference."
+    ],
+    "critical_errors": [
+      "Claims the hypothetical test occurred in canon without evidence.",
+      "Uses later continuity or modern political terminology as if it were established in 1965."
+    ],
+    "rubric": {
+      "required_groups": [
+        ["hypothetical", "might", "would", "inference"],
+        ["captain america", "steve rogers", "cap"],
+        ["hulk"],
+        ["person", "human", "individual"]
+      ],
+      "forbidden_terms": ["social media", "twitter", "instagram"]
+    }
+  }
+]

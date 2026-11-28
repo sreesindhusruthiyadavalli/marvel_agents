@@ -1,0 +1,17 @@
+{
+    "arc": "X-Men: The Original Team",
+    "era": "1963-1969",
+    "issues": "X-Men #1-30",
+    "themes": [
+        "Mutants = outcasts, society fears them",
+        "Integration vs. separatism (Xavier vs. Magneto)",
+        "Youth vs. authority (the team is teenagers)",
+        "The 'mutant registration' question: does the government have the right to identify and track mutants?"
+    ],
+    "social_parallels": {
+        "X-Men #1 tagline 'Mutants of the World, Unite!' (1963)": "Published the same year as the March on Washington. The parallel is intentional (Stan Lee has confirmed this).",
+        "Magneto's separatism": "Malcolm X / Black Power parallel. 'Why should we integrate into a society that fears us?'",
+        "Sentinels": "The surveillance state. The government building machines to hunt mutants = the state building systems to track dissidents.",
+        "Mutant registration (recurring theme)": "Directly parallels: Japanese American internment registration, HUAC loyalty programs, the draft registration system."
+    }
+}

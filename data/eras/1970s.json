@@ -1,0 +1,76 @@
+{
+    "era": "1970-1979",
+    "social_issues": [
+        {
+            "name": "Watergate & Government Distrust",
+            "key_events": [
+                "Watergate break-in (1972)",
+                "Nixon resignation (1974)",
+                "Church Committee exposes CIA/FBI surveillance (1975)",
+                "FOIA amendments (1974)"
+            ],
+            "cultural_tone": "'Trust no one', institutional corruption, the 'deep state' concept emerges",
+            "language_of_the_era": [
+                "the cover-up",
+                "abuse of power",
+                "accountability",
+                "the system is rigged"
+            ]
+        },
+        {
+            "name": "Energy Crisis & Environmental Awakening",
+            "key_events": [
+                "Oil embargo (1973-74)",
+                "First Earth Day anniversary (1970)",
+                "Carter's 'malaise' speech (1979)",
+                "Three Mile Island (1979)"
+            ],
+            "cultural_tone": "Scarcity, conservation, 'the age of abundance is over', nuclear fear resurfaces",
+            "language_of_the_era": [
+                "conservation",
+                "the energy crisis",
+                "nuclear winter",
+                "sustainability (early)"
+            ]
+        },
+        {
+            "name": "Disability Rights & 'Different' Bodies",
+            "key_events": [
+                "Americans with Disabilities Act not yet (1990), but movement building",
+                "Cure vs. acceptance debate for Down Syndrome",
+                "Institutionalization of disabled people still common"
+            ],
+            "cultural_tone": "Disabled people as 'tragedy' or 'inspiration', not yet 'rights holders'",
+            "language_of_the_era": [
+                "the disabled",
+                "suffering from",
+                "cure",
+                "institution"
+            ]
+        },
+        {
+            "name": "Women's Liberation (Second Wave Peak)",
+            "key_events": [
+                "Roe v. Wade (1973)",
+                "Equal Pay Act enforcement",
+                "Gloria Steinem, 'The Personal Is Political'",
+                "Women's room in comics still token (Wasp, Invisible Woman)"
+            ],
+            "cultural_tone": "Confrontational, 'sisterhood', workplace equality, reproductive autonomy",
+            "language_of_the_era": [
+                "liberation",
+                "sisterhood",
+                "choice",
+                "the glass ceiling (early)"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Secret Empire (1974-75) — Cap as leader of a secret fascist state",
+        "Galactus Unchained (1975) — Fantastic Four",
+        "Death of Jean Grey / Phoenix (1980, but building from 1975)",
+        "Captain Britain (1976) — Moore & Kirby",
+        "Swamp Thing (1972) — Moebius/Claremont",
+        "Howard the Duck (1973-77) — satirical, anti-authoritarian"
+    ]
+}

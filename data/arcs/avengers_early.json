@@ -1,0 +1,16 @@
+{
+    "arc": "Avengers: The Original Team",
+    "era": "1963-1969",
+    "issues": "Avengers #1-30",
+    "themes": [
+        "Government vs. individual freedom",
+        "The 'enemy within' (Skrull infiltration = McCarthy parallel)",
+        "Team dynamics: ego vs. collective good",
+        "Who has the right to judge/contain 'enhanced individuals'?"
+    ],
+    "social_parallels": {
+        "Skrull Infiltration Arc (1968-69)": "DIRECTLY about: 'How do you identify the enemy among you without violating civil liberties?' The Avengers must choose between trust and security. This is the McCarthy-era loyalty question.",
+        "U-Foes (1964)": "The government creates a program that generates the very threat it claims to fight. Parallel: COINTELPRO, the military-industrial complex.",
+        "Hulk containment": "The military repeatedly tries to capture and weaponize the Hulk. Parallel: nuclear weapons development, 'can we control the atom?'"
+    }
+}

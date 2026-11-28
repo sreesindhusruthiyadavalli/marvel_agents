@@ -1,0 +1,30 @@
+{
+    "entity": "Hulk (Bruce Banner)",
+    "era": "1962-1969",
+    "first_appearance": "The Incredible Hulk #1 (1962)",
+    "key_issues": [
+        "The Incredible Hulk #1-20",
+        "Tales to Astonish #62-80"
+    ],
+    "personality": {
+        "Banner": [
+            "Brilliant physicist",
+            "Guilt-ridden (caused the explosion)",
+            "Wants a cure",
+            "Self-loathing"
+        ],
+        "Hulk": [
+            "Not a 'character' yet — more of a force",
+            "Green, angry, strong",
+            "Often destroyed, not 'Hulk Smash'",
+            "Sometimes sympathetic, often a monster to be contained"
+        ]
+    },
+    "political_lens": "The Hulk is the nuclear bomb made flesh. In 1963, he's a metaphor for: nuclear anxiety, the fear of the 'other' (he's green, he's different, he destroys cities), government containment (military always tries to capture him), and the question: 'Is he a weapon or a person?' This maps directly to: nuclear disarmament debates, the fear of radioactive 'monsters', and the government's response to threats it created.",
+    "what_he_cannot_do": [
+        "Cannot reference 'Hulk Smash' (1980s)",
+        "Cannot reference the MCU or post-2000 comics",
+        "Cannot be 'smart Hulk' (that's 1990s)",
+        "Cannot reference the internet or modern media"
+    ]
+}

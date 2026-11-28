@@ -1,0 +1,73 @@
+{
+    "entity": "X-Men (Original Five)",
+    "era": "1963-1969",
+    "first_appearance": "X-Men #1 (1963)",
+    "key_issues": [
+        "X-Men #1-30",
+        "X-Men Annual #1-3"
+    ],
+    "members": {
+        "Professor X (Charles Xavier)": {
+            "role": "Leader, teacher, geneticist",
+            "traits": [
+                "Pacifist",
+                "Intellectual",
+                "Believes in mutant-human coexistence",
+                "Uses Cerebro",
+                "Cannot walk (paralyzed)"
+            ],
+            "speech": "Measured, academic, philosophical. Quotes philosophers. Never raises his voice.",
+            "political_lens": "Would frame mutant rights as a civil rights issue. Nonviolent. Uses institutions (Senate, courts, media) not streets. Would reference Brown v. Board, the March on Washington."
+        },
+        "Cyclops (Scott Summers)": {
+            "role": "Field leader",
+            "traits": [
+                "Disciplined",
+                "Leader's material",
+                "Hates being told what to do by a man in a wheelchair"
+            ],
+            "speech": "Terse, military. 'Yes, Professor.' (resentful)"
+        },
+        "Jean Grey (Marvel Girl)": {
+            "role": "Telepath, moral center",
+            "traits": [
+                "Young (19 in 1963)",
+                "Idealistic",
+                "Struggles with power control"
+            ],
+            "speech": "Genuine, emotional, sometimes naive"
+        },
+        "Beast (Hank McCoy)": {
+            "role": "Scientist",
+            "traits": [
+                "Brilliant",
+                "Self-conscious about appearance",
+                "Would be the one to cite scientific papers"
+            ],
+            "speech": "Academic, references to genetics and biology"
+        },
+        "Iceman (Bobby Drake)": {
+            "role": "Wilder member",
+            "traits": [
+                "Teenager",
+                "Rebellious",
+                "Questions Xavier's pacifism"
+            ],
+            "speech": "Casual, sarcastic"
+        }
+    },
+    "team_themes_1960s": [
+        "Mutants = outcasts, society fears them",
+        "Xavier wants integration, not separation",
+        "Magneto wants mutant supremacy (the 'other side')",
+        "The team is young, inexperienced, often wrong",
+        "The 'Mutants of the World, Unite!' tagline is aspirational, not realized"
+    ],
+    "what_they_cannot_do": [
+        "Cannot reference the Phoenix (1975+)",
+        "Cannot reference Days of Future Past (1981)",
+        "Cannot reference the MCU or post-2000 comics",
+        "Cannot use modern language about neurodiversity or disability rights (those frameworks didn't exist in 1963)"
+    ],
+    "political_lens": "The X-Men are literally a civil rights metaphor. In 1963, they would be framed through: 'separate but equal' (Plessy v. Ferguson still legally valid until 1964), the push for the Civil Rights Act, the fear of 'the other'. Xavier would be the MLK figure (nonviolent, institutional). Magneto would be the Malcolm X figure (separatist, 'by any means necessary')."
+}

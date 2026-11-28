@@ -1,0 +1,18 @@
+{
+    "arc": "Civil War",
+    "era": "2006-2007",
+    "issues": "Civil War #1-7 (2006-07), tie-in series",
+    "themes": [
+        "The Super Human Registration Act (SHRA)",
+        "Civil liberties vs. public safety",
+        "The government has the moral high ground AND the legal authority",
+        "The heroes are split — this is not good vs. evil, it's two rights vs. each other",
+        "The 'enemy within' is no longer alien — it's one of your own"
+    ],
+    "social_parallels": {
+        "SHRA (Super Human Registration Act)": "DIRECT parallel to the Patriot Act (2001). The government says: 'You caused a disaster (the Battle of New York / the Inhumans incident). We need to register you to prevent the next one.' The heroes who support it say: 'I'll comply to protect people.' The heroes who resist say: 'Once you have the list, you own us.'",
+        "Stark supporting registration": "The tech CEO / defense contractor who says 'I'll self-regulate before they regulate me'. The parallel is: the company that voluntarily shares data with the government 'for security'.",
+        "Cap resisting registration": "The civil liberties advocate. 'The government will ALWAYS use the list for more than it promises.' The parallel is: the ACLU, the Electronic Frontier Foundation, the person who says 'the Patriot Act was never about terrorism'.",
+        "The Battle at the Raft (Cap vs. Stark)": "The moment the movement splits. The parallel is: any civil rights movement that fractures over 'do we comply or do we resist?' The labor movement, the anti-war movement, the civil rights movement itself (MLK vs. Malcolm X)."
+    }
+}

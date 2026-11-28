@@ -1,0 +1,82 @@
+{
+    "era": "2000-2009",
+    "social_issues": [
+        {
+            "name": "9/11 & The War on Terror",
+            "key_events": [
+                "September 11 attacks (2001)",
+                "Patriot Act (2001)",
+                "Guantanamo Bay (2002)",
+                "Iraq War (2003)",
+                "Torture memos (2002)"
+            ],
+            "cultural_tone": "Fear, surveillance, 'with us or against us', civil liberties vs. security",
+            "language_of_the_era": [
+                "the war on terror",
+                "enhanced interrogation",
+                "the enemy",
+                "homeland security",
+                "collateral damage"
+            ]
+        },
+        {
+            "name": "Surveillance State & Privacy",
+            "key_events": [
+                "Patriot Act Section 215 (business records)",
+                "NSA metadata collection (revealed 2013 but started 2001)",
+                "Drones (unmanned aerial vehicles) in combat",
+                "Social media begins (Facebook 2004, Twitter 2006)"
+            ],
+            "cultural_tone": "Panopticon, 'they're watching', the trade-off: safety vs. freedom",
+            "language_of_the_era": [
+                "privacy",
+                "surveillance",
+                "the panopticon",
+                "data",
+                "the trade-off"
+            ]
+        },
+        {
+            "name": "2008 Financial Crisis",
+            "key_events": [
+                "Housing bubble bursts (2007-08)",
+                "Lehman Brothers collapse (2008)",
+                "TARP bailout ($700B)",
+                "Occupy Wall Street (2011, but anger builds 2008-10)"
+            ],
+            "cultural_tone": "'The 1%', corporate greed, 'they caused it and they got bailed out'",
+            "language_of_the_era": [
+                "the bailout",
+                "the 1%",
+                "systemic risk",
+                "too big to fail",
+                "austerity"
+            ]
+        },
+        {
+            "name": "Social Media & Public Discourse",
+            "key_events": [
+                "Facebook (2004), Twitter (2006), YouTube (2005)",
+                "Arab Spring (2011, but social media as tool emerges 2008-10)",
+                "Cancel culture (early forms)",
+                "Echo chambers, filter bubbles"
+            ],
+            "cultural_tone": "Democratization of voice, but also fragmentation, outrage, loss of nuance",
+            "language_of_the_era": [
+                "viral",
+                "the timeline",
+                "echo chamber",
+                "call-out",
+                "hashtag"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Civil War (2006-07) — SUPER HUMAN REGISTRATION ACT (direct 9/11 parallel)",
+        "Secret Invasion (2008) — Skrulls among us (post-9/11 paranoia)",
+        "House of M (2005) — 'No more normals'",
+        "Ultimate Spider-Man (2000-03) — Peter in post-9/11 NYC",
+        "Invincible Iron Man (2007) — Stark as public figure, political",
+        "X-Men: M (2005) — mutant registration, civil rights parallel explicit"
+    ]
+}

@@ -1,0 +1,75 @@
+{
+    "links": [
+        {
+            "comic_event": "Skrull Infiltration Arc (Avengers, 1968-69)",
+            "social_event": "McCarthy-era paranoia / COINTELPRO",
+            "connection": "How do you identify the enemy without becoming the enemy? Trust vs. security.",
+            "characters": [
+                "Avengers team",
+                "Nick Fury",
+                "S.H.I.E.L.D."
+            ]
+        },
+        {
+            "comic_event": "X-Men #1 'Mutants of the World, Unite!' (1963)",
+            "social_event": "March on Washington / Civil Rights Movement (1963)",
+            "connection": "Intentional parallel. Mutants = racial minority. Xavier = MLK. Magneto = Malcolm X.",
+            "characters": [
+                "Professor X",
+                "Magneto",
+                "Original X-Men"
+            ]
+        },
+        {
+            "comic_event": "Hulk as nuclear monster (1962-69)",
+            "social_event": "Nuclear anxiety / Cuban Missile Crisis (1962)",
+            "connection": "The Hulk IS the bomb. Government creates him, can't control him, wants to weaponize him.",
+            "characters": [
+                "Hulk",
+                "Bruce Banner",
+                "Military"
+            ]
+        },
+        {
+            "comic_event": "Secret Wars (1984-85) — heroes on a desert planet",
+            "social_event": "Cold War / 'The Evil Empire' (1983)",
+            "connection": "Forced cooperation under existential threat. The Beyonder as a god-like force no one controls. Heroes must work together or die — like superpowers must cooperate or mutually annihilate.",
+            "characters": [
+                "Spider-Man",
+                "Iron Man",
+                "Hulk",
+                "Captain America",
+                "Wolverine"
+            ]
+        },
+        {
+            "comic_event": "Days of Future Past (1981) — dystopian future, Sentinels hunt mutants",
+            "social_event": "AIDS crisis / government inaction (1981-86)",
+            "connection": "A future where mutants are hunted and killed. The present can change. But will it? The government is already building the machines (Sentinels). Parallel: 'The government is already building the infrastructure to discriminate. The question is whether we stop it now or wait until it's too late.'",
+            "characters": [
+                "Kitty Pryde",
+                "Cyclops",
+                "Magneto",
+                "Professor X"
+            ]
+        },
+        {
+            "comic_event": "Mutant Massacre (1986) — Morlocks killed by Marauders",
+            "social_event": "AIDS crisis / 'the gay plague' stigma (1986)",
+            "connection": "The most vulnerable, hidden mutants (Morlocks live in sewers, society rejects them) are massacred while the 'respectable' X-Men are away. Parallel: the most vulnerable AIDS patients (poor, homeless, marginalized) are abandoned while politicians debate.",
+            "characters": [
+                "Morlocks",
+                "Mister Sinister",
+                "Marauders"
+            ]
+        },
+        {
+            "comic_event": "Armor Wars (1988) — Iron Man hunts his own stolen tech",
+            "social_event": "Military-industrial complex / arms proliferation",
+            "connection": "Stark's technology is stolen and used to kill. He must destroy his own creations. Parallel: nuclear proliferation, the question of whether the creator is responsible for the creation.",
+            "characters": [
+                "Tony Stark / Iron Man"
+            ]
+        }
+    ]
+}

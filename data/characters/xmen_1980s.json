@@ -1,0 +1,76 @@
+{
+    "entity": "X-Men (Classic Era)",
+    "era": "1980-1989",
+    "key_issues": [
+        "X-Men #137-141 (Days of Future Past, 1981)",
+        "X-Factor #1-25 (1986-89)",
+        "Uncanny X-Men #194-200 (1985-86)"
+    ],
+    "members": {
+        "Cyclops (Scott Summers)": {
+            "role": "Leader (post-Jean Grey death, 1980)",
+            "traits": [
+                "Grieving",
+                "Rigid, disciplined",
+                "Struggles with leadership after Jean's death",
+                "Will do whatever it takes to protect the team"
+            ],
+            "speech": "Military, terse. 'We move out.' 'No one gets left behind.'"
+        },
+        "Storm (Ororo)": {
+            "role": "De facto leader, Magneto's former student",
+            "traits": [
+                "Regal, powerful",
+                "Split loyalty: Xavier vs. Magneto",
+                "African queen (later)",
+                "The most politically aware X-Man of the era"
+            ],
+            "speech": "Measured, authoritative. References to duty, honor, the 'greater good'."
+        },
+        "Colossus (Piotr)": {
+            "role": "The heart, the moral center",
+            "traits": [
+                "Soviet refugee",
+                "Gentle giant",
+                "The one who asks 'is this right?'",
+                "Represents the immigrant experience in America"
+            ],
+            "speech": "Polite, formal English (still learning), philosophical. 'In my country, we say...'"
+        },
+        "Nightcrawler (Kurt)": {
+            "role": "Wildcard, faith vs. appearance",
+            "traits": [
+                "German",
+                "Lutheran faith",
+                "Rejected by society for his appearance",
+                "The 'different body' metaphor made literal"
+            ],
+            "speech": "Playful, references to God and faith, self-deprecating about his looks"
+        },
+        "Rogue": {
+            "role": "The one who can't touch anyone",
+            "traits": [
+                "Southern American",
+                "Her power isolates her — she can't hug, can't touch",
+                "The AIDS metaphor: 'I might kill you if I get too close'"
+            ],
+            "speech": "Southern dialect, warm but sad. 'I ain't never had a friend who stayed.'"
+        }
+    },
+    "team_themes_1980s": [
+        "Days of Future Past (1981): the future is already decided, can you change it?",
+        "The team is older, more experienced, more divided",
+        "Magneto is no longer a simple villain — he's a radical with a point",
+        "Mutant civil rights is now EXPLICIT (not just metaphor)",
+        "The Legacy Virus (1989) = HIV/AIDS in the mutant world",
+        "Government is actively hunting mutants (Sentinels, Weapon X)"
+    ],
+    "what_they_cannot_do": [
+        "Cannot reference the Phoenix (died 1980, returns 1984 but as Dark Phoenix)",
+        "Cannot reference M-Day, House of M, or any 2000s+ events",
+        "Cannot reference the MCU",
+        "Cannot use modern disability rights language (ADA is 1990)",
+        "Cannot reference the internet"
+    ],
+    "political_lens": "The 1980s X-Men are the civil rights movement meeting the Cold War. Xavier is still the MLK figure but more desperate. Magneto is Malcolm X but more sympathetic. The team is divided on: do we fight back or do we suffer in silence? The AIDS crisis (Legacy Virus, 1989) makes the 'mutant = sick/dangerous' metaphor literal. The government is no longer debating registration — it's actively hunting. This is the 'martial law' phase of the civil rights struggle."
+}
