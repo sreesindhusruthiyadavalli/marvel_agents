@@ -1,8 +1,9 @@
 """Streamlit app: interactive mind map + Q&A interface."""
 import streamlit as st
 import json
+import os
 from pathlib import Path
-from core.llm import LocalLLM
+from core.llm import create_llm
 from core.retriever import TemporalRetriever
 from core.router import Router
 from core.reasoner import CounterfactualReasoner
@@ -13,9 +14,28 @@ st.title("🌌 Multiverse Mind Map")
 st.caption("Marvel Comics and MCU Q&A, plus timeline-grounded counterfactuals.")
 
 # Init (cached)
+def load_streamlit_secrets():
+    """Expose deployment secrets to the shared provider configuration."""
+    for key in (
+        "LLM_PROVIDER", "GEMINI_API_KEY", "GEMINI_MODEL",
+        "GEMINI_EMBEDDING_MODEL", "GEMINI_EMBEDDING_DIMENSIONS",
+        "VECTOR_BACKEND", "QDRANT_URL", "QDRANT_API_KEY", "QDRANT_COLLECTION",
+    ):
+        if key not in os.environ:
+            try:
+                value = st.secrets.get(key)
+            except Exception:
+                value = None
+            if value is not None:
+                os.environ[key] = str(value)
+
+
+load_streamlit_secrets()
+
+
 @st.cache_resource
 def init_pipeline():
-    llm = LocalLLM(model="qwen3:8b")
+    llm = create_llm()
     retriever = TemporalRetriever(data_dir="data", llm=llm)
     router = Router(llm)
     reasoner = CounterfactualReasoner(llm, retriever)
