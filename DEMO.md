@@ -16,7 +16,7 @@ Have the hosted URL open in a second tab if you are demoing the deployed version
 
 > "This is an unofficial Marvel research demo. It answers from a small curated corpus, cites the records it used, and says when the corpus does not cover a question. It keeps comics and MCU continuity separate."
 
-Point at the disclaimer and the corpus counts.
+Point at the disclaimer.
 
 ## 2. Show a supported answer (90 seconds)
 
@@ -53,14 +53,12 @@ Then ask something unrelated:
 
 Expected: a refusal that redirects to Marvel Comics or the MCU.
 
-## 4. Show the mind map (45 seconds)
+## 4. Show the timeline (45 seconds)
 
-Open the **Mind Map** tab:
-- Pick one comic-to-social-issue link, such as the Dark Phoenix Saga.
-- Show the connection and the characters involved.
-- Scroll to the timeline and the character directory.
-
-Use the **Role**, **Gender**, and **Universe** filters to show the female-hero and supporting-character coverage.
+Open the **Explore** tab:
+- Pick an era and show its social context and the characters active at the time.
+- Choose a character, such as Storm in the 1970s, to show the compact profile.
+- Ask a question about that character from the spotlight to show character-level Q&A.
 
 ## 5. Show a counterfactual (45 seconds)
 

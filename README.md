@@ -1,6 +1,6 @@
 # 🌌 Multiverse Mind Map
 
-Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app combines a grounded Q&A workflow, a mind map of comic-to-social-issue links, character profiles, and a timeline.
+Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app combines a grounded Q&A workflow, a timeline that shows the characters active in each era, and on-demand character profiles with character-specific questions.
 
 > **Unofficial fan project.** Not affiliated with or endorsed by Marvel or Disney. The corpus contains original summaries and profiles, not reproduced comic pages. Generated answers may be incomplete; verify important details.
 
@@ -116,7 +116,7 @@ The app applies guardrails around every model-backed request:
 
 - **Per-session and daily limits:** `QUERY_LIMIT_PER_SESSION` (default `20`) and `DAILY_QUERY_LIMIT` (default `200`).
 - **Answer cache:** repeated questions are served from an in-memory TTL cache (`CACHE_TTL_SECONDS`, `CACHE_MAX_ENTRIES`) keyed by mode, question, filters, and corpus fingerprint.
-- **Timeouts and fallbacks:** `QUERY_TIMEOUT_SECONDS` and `LLM_TIMEOUT_SECONDS` bound model calls; failures show a friendly message and leave the mind map usable.
+- **Timeouts and fallbacks:** `QUERY_TIMEOUT_SECONDS` and `LLM_TIMEOUT_SECONDS` bound model calls; failures show a friendly message and leave the timeline usable.
 - **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback.
 - **Observability:** each request logs mode, status, cache hit, evidence count, latency, and applied filters. Questions and answers are not logged.
 - **Coverage guard:** a question that names a specific year must be covered by a character or arc record; otherwise the app returns `not_covered` instead of borrowing a nearby era.
@@ -157,9 +157,9 @@ See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metric
 2. Add more 1970s character profiles (Captain America, Stark, X-Men).
 3. Add 10 more golden eval cases, including female heroes and supporting characters.
 4. Add a debate mode where two characters argue the same issue.
-5. Add a D3.js mind map visualization.
+5. Add a D3.js timeline visualization.
 6. Add LangGraph for multi-step reasoning (character → research → answer).
-7. Add a timeline slider that shows active characters by era.
+7. Add a year slider that narrows the timeline to a specific year.
 
 ## Sample questions
 

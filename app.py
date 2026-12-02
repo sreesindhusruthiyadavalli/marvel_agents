@@ -1,4 +1,4 @@
-"""Streamlit app: interactive mind map + Q&A interface."""
+"""Streamlit app: interactive timeline + Q&A interface."""
 from __future__ import annotations
 
 import streamlit as st
@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 from core.llm import create_llm
@@ -25,7 +26,7 @@ st.title("🌌 Multiverse Mind Map")
 st.caption("Marvel Comics and MCU Q&A, plus timeline-grounded counterfactuals.")
 st.caption(
     "Unofficial fan project. Not affiliated with Marvel or Disney. "
-    "Answers are generated from a small curated corpus; verify important details."
+    "Answers are AI-generated; verify important details."
 )
 
 # Init (cached)
@@ -82,7 +83,7 @@ try:
 except Exception as exc:  # pragma: no cover - depends on external services
     LOGGER.exception("Could not initialize the Marvel pipeline")
     st.error(
-        "The Marvel corpus or model provider could not be initialized. "
+        "The Marvel data or model provider could not be initialized. "
         "Check the model and vector-store settings, then reload the app."
     )
     st.caption(f"Details: {type(exc).__name__}: {exc}")
@@ -139,7 +140,7 @@ def run_guardrailed(
         LOGGER.exception("Marvel query failed")
         st.error(
             "The Marvel service is temporarily unavailable. "
-            "The corpus is still browsable in the Mind Map tab."
+            "You can still explore the timeline while it recovers."
         )
         st.caption(f"Details: {type(exc).__name__}")
         return None
@@ -224,10 +225,176 @@ def render_feedback(mode: str, question: str, answer: str) -> None:
                         "Thanks — feedback recorded for this session, but it could not be written to disk."
                     )
 
-# Load links and character profiles for the mind map
-links = json.loads(Path("data/links.json").read_text())["links"]
+
+def _first_sentences(text: str, limit: int = 2) -> str:
+    parts = re.split(r"(?<=[.!?])\s+", (text or "").strip())
+    return " ".join(part for part in parts[:limit] if part)
 
 
+def render_spotlight_grounded(result: dict, question: str) -> None:
+    if result["status"] == "out_of_scope":
+        st.info(result["answer"])
+        return
+    if result["status"] == "not_covered":
+        st.warning(result["answer"])
+        if result.get("evidence"):
+            with st.expander("📚 Retrieved records considered"):
+                for item in result["evidence"]:
+                    st.markdown(
+                        f"**[{item['citation']}] {item['source_title']}** "
+                        f"· {item['universe']} · {item['continuity']}"
+                    )
+                    st.write(item["text"])
+        return
+
+    st.markdown("### Answer")
+    st.markdown(result["answer"])
+    with st.expander("📚 Evidence and sources"):
+        for item in result["evidence"]:
+            labels = [item["universe"], item["continuity"]]
+            if item["era"]:
+                labels.append(item["era"])
+            st.markdown(
+                f"**[{item['citation']}] {item['source_title']}** "
+                f"· {' · '.join(labels)}"
+            )
+            st.write(item["text"])
+
+    st.session_state.setdefault("history", []).append({
+        "question": question,
+        "mode": "Grounded Marvel Comics + MCU Q&A",
+        "answer": result["answer"],
+    })
+    render_feedback(
+        "Grounded Marvel Comics + MCU Q&A", question, result["answer"]
+    )
+
+
+def render_spotlight_counterfactual(payload: dict, question: str) -> None:
+    if payload["status"] == "out_of_scope":
+        st.info(payload["answer"])
+        return
+
+    parsed = payload["parsed"]
+    result = payload["result"]
+    st.markdown(
+        f"**Era:** {parsed['era']} | "
+        f"**Characters:** {', '.join(parsed['characters'])} | "
+        f"**Issue:** {parsed['social_issue']}"
+    )
+    st.markdown("### Answer")
+    st.markdown(result["answer"])
+    with st.expander("📚 Grounding & Sources"):
+        st.write(f"**Context used:** {', '.join(result['context_used'])}")
+        if result["grounding"]["grounded"]:
+            st.write(
+                "**Grounded claims:** "
+                + ", ".join(result["grounding"]["grounded"])
+            )
+        st.write(f"**Inferences marked:** {result['grounding']['inferred_count']}")
+
+    st.session_state.setdefault("history", []).append({
+        "question": question,
+        "mode": "Counterfactual",
+        "era": parsed["era"],
+        "answer": result["answer"],
+    })
+    render_feedback("Counterfactual", question, result["answer"])
+
+
+def render_character_spotlight(profile: dict, era: str, era_data: dict) -> None:
+    name = profile["entity"]
+    universe = profile.get("universe", "comics")
+    role = profile.get("role", "hero")
+    key_suffix = re.sub(
+        r"[^a-zA-Z0-9_-]+", "_", f"{era}_{profile['_path']}"
+    )
+
+    st.divider()
+    st.subheader(name)
+    st.caption(f"{era} · {universe} · {role}")
+
+    details = []
+    if profile.get("team"):
+        details.append(f"**Team:** {profile['team']}")
+    if profile.get("first_appearance"):
+        details.append(f"**First appearance:** {profile['first_appearance']}")
+    if details:
+        st.markdown(" · ".join(details))
+    if profile.get("supports"):
+        st.markdown("**Supports:** " + ", ".join(profile["supports"]))
+    traits = (profile.get("personality") or {}).get("traits", [])
+    if traits:
+        st.markdown("**Traits:** " + ", ".join(traits[:4]))
+    lens = profile.get("political_lens", "")
+    if lens:
+        st.markdown("**Why they matter:** " + _first_sentences(lens, 2))
+
+    issue_names = [
+        issue["name"] for issue in era_data.get("social_issues", [])
+    ]
+    if issue_names:
+        st.markdown("**Era issues:** " + ", ".join(issue_names[:4]))
+    default_issue = issue_names[0] if issue_names else "the issues of their era"
+
+    st.markdown(f"#### Ask about {name}")
+    st.caption(
+        f"Try “Who is {name} in {universe}?” or "
+        f"“How would {name} respond to {default_issue}?”"
+    )
+    mode = st.radio(
+        "Question type",
+        ["Grounded Q&A", "Counterfactual"],
+        horizontal=True,
+        key=f"spotlight_mode_{key_suffix}",
+    )
+    if mode == "Grounded Q&A":
+        placeholder = f"e.g., Who is {name} in {universe}?"
+    else:
+        placeholder = f"e.g., How would {name} respond to {default_issue}?"
+    question = st.text_input(
+        "Your question",
+        placeholder=placeholder,
+        key=f"spotlight_question_{key_suffix}",
+    )
+
+    if st.button(
+        "Ask",
+        disabled=not question.strip() or not limiter.has_budget(st.session_state),
+        key=f"spotlight_ask_{key_suffix}",
+    ):
+        if mode == "Grounded Q&A":
+            universe_filter = universe if universe in {"comics", "mcu"} else None
+            outcome = run_guardrailed(
+                "grounded_qa",
+                question.strip(),
+                universe_filter,
+                None,
+                lambda: qa_orchestrator.ask(
+                    question.strip(), universe=universe_filter
+                ),
+            )
+            if outcome is not None:
+                result, cached = outcome
+                if cached:
+                    st.caption("⚡ Served from cache")
+                render_spotlight_grounded(result, question.strip())
+        else:
+            outcome = run_guardrailed(
+                "counterfactual",
+                question.strip(),
+                None,
+                None,
+                lambda: run_counterfactual(question.strip()),
+            )
+            if outcome is not None:
+                payload, cached = outcome
+                if cached:
+                    st.caption("⚡ Served from cache")
+                render_spotlight_counterfactual(payload, question.strip())
+
+
+# Load character profiles and era context for the timeline.
 def load_character_profiles():
     profiles = []
     for path in sorted(Path("data/characters").glob("*.json")):
@@ -237,137 +404,109 @@ def load_character_profiles():
     return profiles
 
 
+def parse_year_range(value: str) -> tuple[int, int] | None:
+    match = re.search(r"(\d{4})\s*(?:-|–|—|to)\s*(\d{4})", value or "")
+    if not match:
+        return None
+    start, end = int(match.group(1)), int(match.group(2))
+    return (start, end) if start <= end else (end, start)
+
+
+def character_in_era(profile: dict, era_range: tuple[int, int]) -> bool:
+    profile_range = parse_year_range(profile.get("era", ""))
+    if profile_range is None:
+        return False
+    return profile_range[0] <= era_range[1] and era_range[0] <= profile_range[1]
+
+
 character_profiles = load_character_profiles()
 era_files = sorted(Path("data/eras").glob("*.json"))
-female_heroes = sum(
-    1 for profile in character_profiles
-    if profile.get("gender") == "female" and profile.get("role") == "hero"
-)
-supporting_roles = sum(
-    1 for profile in character_profiles if profile.get("role") == "supporting"
-)
-st.caption(
-    f"Corpus: {len(character_profiles)} character records · "
-    f"{female_heroes} female heroes · {supporting_roles} supporting roles · "
-    f"{len(era_files)} eras · {len(links)} comic-to-social-issue links"
-)
+timeline = []
+for era_path in era_files:
+    era_data = json.loads(era_path.read_text())
+    era_range = parse_year_range(era_data.get("era", ""))
+    if era_range is not None:
+        timeline.append((era_data["era"], era_range, era_data))
+timeline.sort(key=lambda item: item[1][0])
 
-# --- TAB 1: Grounded Q&A, TAB 2: Counterfactuals, TAB 3: Mind Map, TAB 4: History ---
+# --- TAB 1: Grounded Q&A, TAB 2: Counterfactuals, TAB 3: Timeline, TAB 4: History ---
 tab1, tab2, tab3, tab4 = st.tabs([
     "📖 Marvel Comics + MCU Q&A",
     "💬 Counterfactuals",
-    "🗺️ Mind Map",
+    "🧭 Explore",
     "📜 History",
 ])
 
 with tab3:
-    st.subheader("Comic ↔ Social Issue Links")
-    st.caption("Each link connects a comic event to a real-world social issue.")
-    
-    for link in links:
-        with st.expander(f"**{link['comic_event']}** ↔ {link['social_event']}"):
-            st.write(f"**Connection:** {link['connection']}")
-            st.write(f"**Characters:** {', '.join(link['characters'])}")
+    st.subheader("Timeline")
+    st.caption(
+        "Pick an era to see its social context and the characters active at the time. "
+        "Choose a character to read a compact profile and ask a question about them."
+    )
 
-    # Timeline visualization
-    st.subheader("Timeline Overview")
-    
-    timeline_data = {}
-    for f in era_files:
-        data = json.loads(f.read_text())
-        timeline_data[data["era"]] = data
-    
-    # Render the timeline in rows so the newer eras do not squeeze into tiny columns.
-    eras_sorted = sorted(timeline_data.items())
-    for start in range(0, len(eras_sorted), 3):
-        cols = st.columns(min(3, len(eras_sorted) - start))
-        for col, (era, data) in zip(cols, eras_sorted[start:start + 3]):
+    for start in range(0, len(timeline), 3):
+        row = timeline[start:start + 3]
+        cols = st.columns(len(row))
+        row_spotlights = []
+
+        for col, (era, era_range, era_data) in zip(cols, row):
             with col:
                 st.markdown(f"### {era}")
-                for issue in data["social_issues"][:3]:
-                    st.markdown(f"- **{issue['name']}**")
-                if data.get("comics_published"):
-                    st.markdown("**Comics:**")
-                    for comic in data["comics_published"][:3]:
-                        st.markdown(f"- {comic}")
 
-    # Character directory: heroes plus the supporting characters who make their work visible.
-    st.subheader("Character Directory")
-    st.caption(
-        "Heroes and supporting characters, including the people who run the companies, "
-        "agencies, labs, and households behind the heroes' public work."
-    )
-    filter_col1, filter_col2, filter_col3 = st.columns(3)
-    with filter_col1:
-        role_filter = st.multiselect(
-            "Role", ["hero", "supporting"], default=["hero", "supporting"]
-        )
-    with filter_col2:
-        gender_filter = st.multiselect(
-            "Gender", ["female", "male", "mixed", "unspecified"],
-            default=["female", "male", "mixed", "unspecified"],
-        )
-    with filter_col3:
-        universe_filter = st.multiselect(
-            "Universe", ["comics", "mcu"], default=["comics", "mcu"]
-        )
+                issues = [
+                    issue["name"] for issue in era_data.get("social_issues", [])
+                ]
+                if issues:
+                    st.caption("Social context: " + " · ".join(issues[:3]))
 
-    filtered_profiles = [
-        profile for profile in character_profiles
-        if profile.get("role", "hero") in role_filter
-        and profile.get("gender", "unspecified") in gender_filter
-        and profile.get("universe", "comics") in universe_filter
-    ]
-    directory_rows = [
-        {
-            "Character": profile["entity"],
-            "Role": profile.get("role", "hero"),
-            "Team": profile.get("team", ""),
-            "Era": profile.get("era", ""),
-            "Universe": profile.get("universe", "comics"),
-            "First appearance": profile.get("first_appearance", ""),
-            "Supports": ", ".join(profile.get("supports", [])),
-        }
-        for profile in filtered_profiles
-    ]
-    if directory_rows:
-        st.dataframe(directory_rows, hide_index=True, width="stretch")
-    else:
-        st.info("No character records match those filters.")
+                comics = era_data.get("comics_published", [])
+                if comics:
+                    st.caption("Comics: " + comics[0])
 
-    # Character era browser
-    st.subheader("Character-Era Profiles")
-    char_names = sorted({profile["entity"] for profile in filtered_profiles})
-    if not char_names:
-        st.info("No profiles to show for the selected filters.")
-    else:
-        selected_char = st.selectbox("Character", char_names)
-        matching = [
-            profile for profile in filtered_profiles
-            if profile["entity"] == selected_char
-        ]
-        for profile in matching:
-            label = (
-                f"**{profile['entity']} — {profile['era']}** "
-                f"· {profile.get('universe', 'comics')} · {profile.get('role', 'hero')}"
-            )
-            with st.expander(label):
-                st.caption(
-                    f"Team: {profile.get('team', 'N/A')} · "
-                    f"First appearance: {profile.get('first_appearance', 'N/A')}"
-                )
-                if profile.get("supports"):
-                    st.write("**Supports:** " + ", ".join(profile["supports"]))
-                p = profile.get("personality", {})
-                if "traits" in p:
-                    st.write("**Traits:** " + ", ".join(p["traits"][:4]))
-                if "speech_patterns" in p:
-                    st.write("**Speech:** " + ", ".join(p["speech_patterns"][:3]))
-                st.write(f"**Political lens:** {profile.get('political_lens', 'N/A')}")
-                st.write("**Cannot do:** " + ", ".join(
-                    profile.get("what_he_cannot_do",
-                                profile.get("what_they_cannot_do", []))[:3]
-                ))
+                era_characters = [
+                    profile for profile in character_profiles
+                    if character_in_era(profile, era_range)
+                ]
+                heroes = sorted({
+                    profile["entity"] for profile in era_characters
+                    if profile.get("role", "hero") == "hero"
+                })
+                supporting = sorted({
+                    profile["entity"] for profile in era_characters
+                    if profile.get("role") == "supporting"
+                })
+
+                if heroes:
+                    st.markdown("**Heroes:** " + ", ".join(heroes))
+                if supporting:
+                    st.caption("Supporting: " + ", ".join(supporting))
+                if not era_characters:
+                    st.caption("No character records for this period yet.")
+
+                if era_characters:
+                    options = sorted({
+                        profile["entity"] for profile in era_characters
+                    })
+                    selected = st.selectbox(
+                        "Choose a character",
+                        options,
+                        index=None,
+                        placeholder="Select a character",
+                        key=f"timeline_character_{era}",
+                    )
+                    if selected:
+                        row_spotlights.append((era, era_data, selected))
+
+        for era, era_data, selected in row_spotlights:
+            era_range = parse_year_range(era)
+            matches = [
+                profile for profile in character_profiles
+                if profile["entity"] == selected
+                and era_range is not None
+                and character_in_era(profile, era_range)
+            ]
+            if matches:
+                render_character_spotlight(matches[0], era, era_data)
 
 # --- TAB 2: Counterfactuals ---
 with tab2:
@@ -449,7 +588,7 @@ with tab1:
         selected_universe = st.selectbox(
             "Universe filter",
             ["Any indexed universe", "Comics", "MCU"],
-            help="The current corpus primarily contains comic-era records; MCU answers require indexed MCU evidence.",
+            help="Choose a universe to constrain retrieval. MCU answers require indexed MCU evidence.",
         )
     with filter_col2:
         selected_continuity = st.text_input(
@@ -494,12 +633,12 @@ with tab1:
                                 f"**[{item['citation']}] {item['source_title']}** "
                                 f"· {item['universe']} · {item['continuity']}"
                             )
-                            st.caption(f"Corpus record: `{item['source_path']}`")
+                            st.caption(f"Source record: `{item['source_path']}`")
                             st.write(item["text"])
             else:
                 st.markdown("### Answer")
                 st.markdown(result["answer"])
-                with st.expander("📚 Evidence and corpus sources", expanded=True):
+                with st.expander("📚 Evidence and sources", expanded=True):
                     for item in result["evidence"]:
                         labels = [item["universe"], item["continuity"]]
                         if item["era"]:
@@ -508,7 +647,7 @@ with tab1:
                             f"**[{item['citation']}] {item['source_title']}** "
                             f"· {' · '.join(labels)}"
                         )
-                        st.caption(f"Corpus record: `{item['source_path']}`")
+                        st.caption(f"Source record: `{item['source_path']}`")
                         st.write(item["text"])
                 st.session_state.setdefault("history", []).append({
                     "question": marvel_question.strip(),
@@ -605,6 +744,5 @@ with st.sidebar:
     st.divider()
     st.caption(
         "Unofficial fan project. Not affiliated with Marvel or Disney. "
-        "The corpus contains original summaries, not reproduced comic pages. "
         "Generated answers may be incomplete; check important details."
     )
