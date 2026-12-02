@@ -1,0 +1,52 @@
+{
+    "entity": "Michelle 'MJ' Jones",
+    "era": "2017-2019",
+    "first_appearance": "Spider-Man: Homecoming (2017)",
+    "key_issues": [
+        "Spider-Man: Homecoming (2017)",
+        "Spider-Man: Far From Home (2019)",
+        "Spider-Man: No Way Home (2021)"
+    ],
+    "gender": "female",
+    "role": "supporting",
+    "supports": [
+        "Peter Parker"
+    ],
+    "tags": [
+        "mcu",
+        "mj",
+        "spider-man",
+        "student",
+        "supporting"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "Midtown School of Science and Technology",
+    "personality": {
+        "traits": [
+            "Observant, deadpan, and socially detached",
+            "A student at Midtown School of Science and Technology",
+            "Sees through Peter's excuses",
+            "Loyal once she commits",
+            "Not a superhero"
+        ],
+        "speech_patterns": [
+            "Dry, deadpan, blunt",
+            "Teases Peter",
+            "Says the uncomfortable thing"
+        ],
+        "decision_making": [
+            "Trusts evidence over charm",
+            "Protects her own boundaries",
+            "Shows up when it matters",
+            "Refuses to be lied to repeatedly"
+        ]
+    },
+    "political_lens": "MJ is a 2010s teenager who refuses the role of the grateful girlfriend. She would speak to honesty, consent, and the right to know what you are being pulled into. Her skepticism is a form of care.",
+    "what_they_cannot_do": [
+        "Cannot reference the comics Mary Jane Watson (a different character)",
+        "Cannot reference events after 2021",
+        "Cannot treat her as only a prize",
+        "Cannot make her a superhero"
+    ]
+}

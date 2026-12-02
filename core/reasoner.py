@@ -1,4 +1,6 @@
 """Counterfactual reasoner: builds the grounded prompt and generates the answer."""
+import json
+
 from core.llm import LocalLLM
 from core.retriever import TemporalRetriever
 
@@ -18,8 +20,9 @@ RULES:
 3. You MUST use the social context provided — do not invent historical events.
 4. If you are uncertain, say so. Do not hallucinate.
 5. Frame the answer through the character's OWN worldview and vocabulary.
-6. Cite specific comic issues where possible.
-7. Mark inferences with [INFERRED] and grounded facts with [GROUNDED: source].
+6. Cite specific comic issues only when the supplied context names them. If the context gives only a range, cite the range and do not narrow it to a single issue.
+7. Mark inferences with [INFERRED] and grounded facts with [GROUNDED: source]. Use [GROUNDED: ...] only when the supplied context directly supports the claim.
+8. Never invent an issue number, date, quotation, or event to make the answer sound more specific.
 """
     
     def __init__(self, llm: LocalLLM, retriever: TemporalRetriever):
@@ -55,8 +58,16 @@ RULES:
             top_k=5,
         )
         
-        # 2. Get character profile
-        char_profile = self.retriever.get_character_profile(characters[0], era)
+        # 2. Get character profiles (all named characters, not only the first)
+        profiles = []
+        for character in characters:
+            profile = self.retriever.get_character_profile(character, era)
+            profile_text = (
+                profile if isinstance(profile, str)
+                else json.dumps(profile, indent=2, ensure_ascii=False)
+            )
+            profiles.append(f"--- {character} ---\n{profile_text}")
+        char_profile = "\n\n".join(profiles)
         
         era_context = era_context[:3]
         
@@ -125,7 +136,7 @@ SOCIAL ISSUE: {kwargs['social_issue']}
 1. Answer as if you are analyzing this from a comics scholar's perspective.
 2. For each character, explain how THEY would respond, using THEIR vocabulary and worldview.
 3. Ground every claim in the provided context. Mark [GROUNDED: source] or [INFERRED].
-4. Do NOT use any language, technology, or political framework that didn't exist in {kwargs['era'][:2]}0s.
+4. Do NOT use any language, technology, or political framework that didn't exist in {kwargs['era']}.
 5. If the characters would disagree with each other, show that disagreement.
 6. End with a "Multiverse Note" — one sentence connecting this to a broader comic theme.
 """

@@ -8,7 +8,9 @@
                 "Avengers team",
                 "Nick Fury",
                 "S.H.I.E.L.D."
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "X-Men #1 'Mutants of the World, Unite!' (1963)",
@@ -18,7 +20,9 @@
                 "Professor X",
                 "Magneto",
                 "Original X-Men"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "Hulk as nuclear monster (1962-69)",
@@ -28,7 +32,9 @@
                 "Hulk",
                 "Bruce Banner",
                 "Military"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "Secret Wars (1984-85) — heroes on a desert planet",
@@ -40,7 +46,9 @@
                 "Hulk",
                 "Captain America",
                 "Wolverine"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "Days of Future Past (1981) — dystopian future, Sentinels hunt mutants",
@@ -51,7 +59,9 @@
                 "Cyclops",
                 "Magneto",
                 "Professor X"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "Mutant Massacre (1986) — Morlocks killed by Marauders",
@@ -61,7 +71,9 @@
                 "Morlocks",
                 "Mister Sinister",
                 "Marauders"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
         },
         {
             "comic_event": "Armor Wars (1988) — Iron Man hunts his own stolen tech",
@@ -69,7 +81,95 @@
             "connection": "Stark's technology is stolen and used to kill. He must destroy his own creations. Parallel: nuclear proliferation, the question of whether the creator is responsible for the creation.",
             "characters": [
                 "Tony Stark / Iron Man"
-            ]
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "The Dark Phoenix Saga (1980)",
+            "social_event": "Bodily autonomy and mental-health debates (late 1970s-80s)",
+            "connection": "Jean Grey's body and mind become a battleground for an outside force. The story is not a simple political allegory, but it gives readers language for agency, care versus control, and the fear of a woman who becomes too powerful.",
+            "characters": [
+                "Jean Grey",
+                "Cyclops",
+                "Professor X",
+                "X-Men"
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "Ms. Marvel #1 (1977)",
+            "social_event": "Equal Rights Amendment and workplace sexism (1970s)",
+            "connection": "The title 'Ms.' is a deliberate feminist choice. Carol Danvers is a military and aerospace professional whose competence is constantly challenged by men who assume she is a secretary or a mascot.",
+            "characters": [
+                "Carol Danvers",
+                "Ms. Marvel"
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "Savage She-Hulk #1 (1980)",
+            "social_event": "Women in law and workplace objectification (1980s)",
+            "connection": "Jennifer Walters is a lawyer whose anger is treated as monstrous and whose body is treated as public property. The series connects professional ambition, harassment, and the policing of women's emotions.",
+            "characters": [
+                "Jennifer Walters",
+                "She-Hulk"
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "Storm joins the X-Men (1975)",
+            "social_event": "Decolonization and Black representation (1970s)",
+            "connection": "Ororo Munroe is a Black African woman with weather powers and a goddess-like public image. Her arrival expands the X-Men's civil-rights metaphor beyond the United States and raises questions about colonialism, extraction, and who gets to lead.",
+            "characters": [
+                "Storm",
+                "X-Men"
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "A-Force #1 (2015)",
+            "social_event": "Diversity in leadership and representation (2010s)",
+            "connection": "An all-female Avengers team is both a symbolic statement and a test of whether representation changes the stories that get told. The book asks who gets to lead when the usual lineup is unavailable.",
+            "characters": [
+                "She-Hulk",
+                "Captain Marvel",
+                "Medusa",
+                "Dazzler",
+                "Nico Minoru"
+            ],
+            "universe": "comics",
+            "continuity": "earth-616"
+        },
+        {
+            "comic_event": "Black Panther and the Dora Milaje (2018 film)",
+            "social_event": "Women in military leadership and African sovereignty (2010s)",
+            "connection": "Okoye, Nakia, and Shuri are not decorative support: they run security, diplomacy, and technology. The film connects African self-determination to the question of who does the visible work of a state.",
+            "characters": [
+                "Okoye",
+                "Nakia",
+                "Shuri",
+                "Black Panther"
+            ],
+            "universe": "mcu",
+            "continuity": "mcu-sacred-timeline"
+        },
+        {
+            "comic_event": "Captain Marvel (2019 film)",
+            "social_event": "Women in combat aviation and representation (2010s)",
+            "connection": "Carol Danvers' story is about memory, propaganda, and refusing an institution's definition of who she is. The film connects military culture, refugee displacement, and the fight over who gets to be the public face of heroism.",
+            "characters": [
+                "Carol Danvers",
+                "Maria Rambeau",
+                "Monica Rambeau",
+                "Nick Fury"
+            ],
+            "universe": "mcu",
+            "continuity": "mcu-sacred-timeline"
         }
     ]
 }

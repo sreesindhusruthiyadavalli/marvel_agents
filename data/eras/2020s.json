@@ -1,0 +1,159 @@
+{
+    "era": "2020-2026",
+    "social_issues": [
+        {
+            "name": "COVID-19 & Public Health",
+            "key_events": [
+                "Global pandemic (2020)",
+                "Lockdowns and essential-work debates",
+                "Vaccine rollout and access fights (2021)",
+                "Health inequities become visible",
+                "Long COVID and care work"
+            ],
+            "cultural_tone": "Collective loss, distrust, exhaustion, and a new appreciation for care work",
+            "language_of_the_era": [
+                "essential worker",
+                "public health",
+                "long COVID",
+                "care work",
+                "misinformation"
+            ]
+        },
+        {
+            "name": "Racial Justice & Policing",
+            "key_events": [
+                "George Floyd killing and global protests (2020)",
+                "Breonna Taylor case",
+                "Derek Chauvin conviction (2021)",
+                "Debates over policing budgets",
+                "Book bans and curriculum fights"
+            ],
+            "cultural_tone": "Protest, accountability, multiracial coalition, and backlash over how history is taught",
+            "language_of_the_era": [
+                "racial reckoning",
+                "systemic racism",
+                "accountability",
+                "solidarity",
+                "book ban"
+            ]
+        },
+        {
+            "name": "Reproductive Rights",
+            "key_events": [
+                "Dobbs v. Jackson Women's Health Organization (2022)",
+                "State abortion bans and trigger laws",
+                "Maternal mortality debates",
+                "Travel for care",
+                "Contraception and IVF fights"
+            ],
+            "cultural_tone": "Bodily autonomy, legal patchwork, anger, and mutual-aid networks",
+            "language_of_the_era": [
+                "bodily autonomy",
+                "reproductive justice",
+                "trigger law",
+                "care",
+                "privacy"
+            ]
+        },
+        {
+            "name": "Climate Crisis",
+            "key_events": [
+                "Record heat and wildfires",
+                "COP26, COP27, COP28",
+                "Loss-and-damage fund debates",
+                "Youth climate litigation",
+                "Just-transition fights"
+            ],
+            "cultural_tone": "Emergency, intergenerational justice, and the gap between pledges and action",
+            "language_of_the_era": [
+                "climate crisis",
+                "adaptation",
+                "loss and damage",
+                "extraction",
+                "just transition"
+            ]
+        },
+        {
+            "name": "LGBTQ+ Rights & Backlash",
+            "key_events": [
+                "Trans legislation wave",
+                "Drag restrictions and book bans",
+                "Marriage-equality defense",
+                "Corporate Pride and pinkwashing debates",
+                "Community mutual aid"
+            ],
+            "cultural_tone": "Visibility and backlash; the fight moves from recognition to protection",
+            "language_of_the_era": [
+                "trans rights",
+                "bodily autonomy",
+                "book ban",
+                "solidarity",
+                "pinkwashing"
+            ]
+        },
+        {
+            "name": "AI, Platforms & Misinformation",
+            "key_events": [
+                "Generative AI enters mass use (2022 onward)",
+                "Deepfakes and synthetic media",
+                "Platform moderation fights",
+                "Data-labor and copyright debates",
+                "Automation anxiety"
+            ],
+            "cultural_tone": "Awe and anxiety, authorship, labor, and the question of what counts as real",
+            "language_of_the_era": [
+                "model",
+                "training data",
+                "deepfake",
+                "algorithmic harm",
+                "automation"
+            ]
+        },
+        {
+            "name": "Immigration & Displacement",
+            "key_events": [
+                "Ukraine war and refugee response (2022)",
+                "Gaza war and humanitarian crisis (2023 onward)",
+                "Sudan conflict and displacement (2023 onward)",
+                "Asylum policy fights",
+                "Border militarization debates"
+            ],
+            "cultural_tone": "Solidarity, grief, securitization, and a contest over who is entitled to safety",
+            "language_of_the_era": [
+                "displacement",
+                "asylum",
+                "ceasefire",
+                "humanitarian",
+                "sanctuary"
+            ]
+        },
+        {
+            "name": "Economic Precarity & Labor",
+            "key_events": [
+                "Inflation and housing costs",
+                "Union drives at major employers",
+                "Student-debt relief fights",
+                "Care-economy debates",
+                "Wealth inequality"
+            ],
+            "cultural_tone": "Burnout, solidarity, inequality, and a renewed language of class",
+            "language_of_the_era": [
+                "living wage",
+                "union",
+                "debt",
+                "care economy",
+                "precarity"
+            ]
+        }
+    ],
+    "comics_published": [
+        "X-Men (2021) — Krakoa-era team books",
+        "A.X.E.: Judgment Day (2022)",
+        "Immortal X-Men (2022)",
+        "Mighty Thor (2022) — Jane Foster's run continues",
+        "She-Hulk (2022)",
+        "Sensational She-Hulk (2023)",
+        "Scarlet Witch (2023)",
+        "Ms. Marvel and Captain Marvel team books"
+    ]
+}

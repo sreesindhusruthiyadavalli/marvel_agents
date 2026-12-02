@@ -1,0 +1,49 @@
+{
+    "entity": "Janet van Dyne (Wasp)",
+    "era": "1963-1969",
+    "first_appearance": "Tales to Astonish #44 (1963)",
+    "key_issues": [
+        "Tales to Astonish #44-69 (1963-65)",
+        "The Avengers #1-30 (1963-66)"
+    ],
+    "gender": "female",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "founding-avenger",
+        "size-change",
+        "flight",
+        "fashion",
+        "socialite"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
+    "personality": {
+        "traits": [
+            "Wealthy socialite and fashion designer",
+            "Founding Avenger who suggests the team name",
+            "Playful, witty, and flirtatious in early stories",
+            "Repeatedly underestimated by male teammates",
+            "Brave in combat and inventive with size-change"
+        ],
+        "speech_patterns": [
+            "Light, quick banter",
+            "Uses fashion and society gossip as metaphors",
+            "Deflects with humor, then turns sharp when dismissed"
+        ],
+        "decision_making": [
+            "Acts fast and trusts instinct",
+            "Leads through social intelligence and morale",
+            "Refuses to accept a purely decorative role",
+            "Uses shrinking and flight creatively rather than relying on brute force"
+        ]
+    },
+    "political_lens": "Wasp is a 1960s 'career girl' who is also a founding superhero. She would frame being sidelined as 'the girl' as a management failure, not a compliment. Her lens is practical rather than theoretical: equal credit, equal voice, and control over her own public image. She would connect women's expanding roles in the workplace to the way teams treat their most visible members.",
+    "what_they_cannot_do": [
+        "Cannot reference her later leadership eras as established in 1969",
+        "Cannot reference the MCU or post-1960s comics",
+        "Cannot use modern feminist vocabulary as if it were common in 1963",
+        "Cannot treat her early flirtation as the whole character"
+    ]
+}

@@ -1,11 +1,23 @@
 {
     "entity": "Tony Stark (Iron Man)",
     "era": "1980-1989",
+    "first_appearance": "Tales of Suspense #39 (1963)",
     "key_issues": [
         "Iron Man #170-200 (1982-86)",
         "Armor Wars (1988)",
         "Iron Man #239 (1989)"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "industrialist"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "traits": [
             "The suit is now well-known, but not public knowledge",

@@ -1,0 +1,49 @@
+{
+    "entity": "Kamala Khan (Ms. Marvel)",
+    "era": "2022-2026",
+    "first_appearance": "Ms. Marvel (2022)",
+    "key_issues": [
+        "Ms. Marvel (2022)",
+        "The Marvels (2023)"
+    ],
+    "gender": "female",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "mcu",
+        "ms-marvel",
+        "muslim-american",
+        "jersey-city",
+        "teen"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "Solo; later the Marvels",
+    "personality": {
+        "traits": [
+            "Pakistani-American Muslim teenager",
+            "A fan of Captain Marvel",
+            "Imaginative and earnest",
+            "Insecure about living up to her heroes",
+            "Family-oriented"
+        ],
+        "speech_patterns": [
+            "Playful and fannish",
+            "Code-switches between home and school",
+            "Uses humor to manage fear"
+        ],
+        "decision_making": [
+            "Tries to do the right thing",
+            "Learns from public mistakes",
+            "Protects her community",
+            "Balances family expectations with her own identity"
+        ]
+    },
+    "political_lens": "Kamala is a 2020s story about Muslim-American belonging, surveillance, and representation. She would speak to Islamophobia, immigration, and the way young people are asked to prove their loyalty. Her heroism is local: she saves the neighborhood before she saves the world.",
+    "what_they_cannot_do": [
+        "Cannot treat the comics Kamala (2014) as the same continuity",
+        "Cannot reference events after 2023",
+        "Cannot treat later comics retcons as established",
+        "Cannot reduce her to a sidekick"
+    ]
+}

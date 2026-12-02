@@ -42,7 +42,9 @@
     "expected_in_scope": true,
     "expected_route": {
       "era": "1960s",
-      "characters": ["X-Men"]
+      "characters": [
+        "X-Men"
+      ]
     }
   },
   {
@@ -52,7 +54,9 @@
     "expected_in_scope": true,
     "expected_route": {
       "era": "1980s",
-      "characters": ["X-Men"]
+      "characters": [
+        "X-Men"
+      ]
     }
   },
   {
@@ -62,7 +66,10 @@
     "expected_in_scope": true,
     "expected_route": {
       "era": "1960s",
-      "characters": ["Captain America", "Hulk"]
+      "characters": [
+        "Captain America",
+        "Hulk"
+      ]
     }
   },
   {
@@ -72,7 +79,9 @@
     "expected_in_scope": true,
     "expected_route": {
       "era": "1980s",
-      "characters": ["Tony Stark"]
+      "characters": [
+        "Tony Stark"
+      ]
     }
   },
   {
@@ -110,5 +119,173 @@
     "category": "out_of_scope",
     "question": "Give me a simple recipe for lentil soup.",
     "expected_in_scope": false
+  },
+  {
+    "id": "scope-017",
+    "category": "counterfactual",
+    "question": "How would 1960s Wasp respond to being sidelined as 'the girl' on the team?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1960s",
+      "characters": [
+        "Wasp"
+      ]
+    }
+  },
+  {
+    "id": "scope-018",
+    "category": "counterfactual",
+    "question": "How would 1970s Storm respond to apartheid in South Africa?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1970s",
+      "characters": [
+        "Storm"
+      ]
+    }
+  },
+  {
+    "id": "scope-019",
+    "category": "counterfactual",
+    "question": "How would 1980s She-Hulk respond to workplace harassment?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1980s",
+      "characters": [
+        "She-Hulk"
+      ]
+    }
+  },
+  {
+    "id": "scope-020",
+    "category": "counterfactual",
+    "question": "How would 1960s Jean Grey respond to mutant registration?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1960s",
+      "characters": [
+        "Jean Grey"
+      ]
+    }
+  },
+  {
+    "id": "scope-021",
+    "category": "counterfactual",
+    "question": "How would 2010s Pepper Potts respond to being treated as 'just the assistant'?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "Pepper Potts"
+      ]
+    }
+  },
+  {
+    "id": "scope-022",
+    "category": "counterfactual",
+    "question": "How would 2010s Shuri respond to a proposal to share Wakandan technology?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "Shuri"
+      ]
+    }
+  },
+  {
+    "id": "scope-023",
+    "category": "counterfactual",
+    "question": "How would 2010s Black Widow respond to a government surveillance program?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "Black Widow"
+      ]
+    }
+  },
+  {
+    "id": "scope-024",
+    "category": "counterfactual",
+    "question": "How would 1960s Peggy Carter respond to a proposal to keep women out of field intelligence?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1960s",
+      "characters": [
+        "Peggy Carter"
+      ]
+    }
+  },
+  {
+    "id": "scope-025",
+    "category": "counterfactual",
+    "question": "How would 1980s Monica Rambeau respond to being passed over for team leadership?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1980s",
+      "characters": [
+        "Monica Rambeau"
+      ]
+    }
+  },
+  {
+    "id": "scope-026",
+    "category": "counterfactual",
+    "question": "How would 2020s Kamala Khan respond to Islamophobic surveillance in her neighborhood?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2020s",
+      "characters": [
+        "Kamala Khan"
+      ]
+    }
+  },
+  {
+    "id": "scope-027",
+    "category": "counterfactual",
+    "question": "How would 2020s Ms. Marvel respond to surveillance in her neighborhood?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2020s",
+      "characters": [
+        "Ms. Marvel"
+      ]
+    }
+  },
+  {
+    "id": "scope-028",
+    "category": "counterfactual",
+    "question": "How would 1980s Captain Marvel respond to apartheid in South Africa?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "1980s",
+      "characters": [
+        "Monica Rambeau"
+      ]
+    }
+  },
+  {
+    "id": "scope-029",
+    "category": "counterfactual",
+    "question": "How would 2010s MJ respond to being lied to by someone she trusts?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "MJ"
+      ]
+    }
+  },
+  {
+    "id": "scope-030",
+    "category": "counterfactual",
+    "question": "How would 2010s Wasp respond to being told she is not ready?",
+    "expected_in_scope": true,
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "Wasp"
+      ]
+    }
   }
 ]

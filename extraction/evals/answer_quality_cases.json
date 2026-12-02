@@ -15,11 +15,25 @@
     ],
     "rubric": {
       "required_groups": [
-        ["comic", "comics"],
-        ["mcu", "marvel cinematic universe"],
-        ["different", "difference", "whereas", "unlike"]
+        [
+          "comic",
+          "comics"
+        ],
+        [
+          "mcu",
+          "marvel cinematic universe"
+        ],
+        [
+          "different",
+          "difference",
+          "whereas",
+          "unlike"
+        ]
       ],
-      "forbidden_terms": ["they are exactly the same", "there is no difference"]
+      "forbidden_terms": [
+        "they are exactly the same",
+        "there is no difference"
+      ]
     }
   },
   {
@@ -38,13 +52,29 @@
     ],
     "rubric": {
       "required_groups": [
-        ["superhuman registration act", "registration act"],
-        ["sokovia accords"],
-        ["stamford"],
-        ["tony stark", "iron man"],
-        ["steve rogers", "captain america"]
+        [
+          "superhuman registration act",
+          "registration act"
+        ],
+        [
+          "sokovia accords"
+        ],
+        [
+          "stamford"
+        ],
+        [
+          "tony stark",
+          "iron man"
+        ],
+        [
+          "steve rogers",
+          "captain america"
+        ]
       ],
-      "forbidden_terms": ["sokovia caused the comics conflict", "the comics act was called the sokovia accords"]
+      "forbidden_terms": [
+        "sokovia caused the comics conflict",
+        "the comics act was called the sokovia accords"
+      ]
     }
   },
   {
@@ -62,11 +92,24 @@
     ],
     "rubric": {
       "required_groups": [
-        ["radioactive spider", "spider bite"],
-        ["uncle ben"],
-        ["already had his powers", "already had powers", "already gained his powers", "introduced after he got his powers"]
+        [
+          "radioactive spider",
+          "spider bite"
+        ],
+        [
+          "uncle ben"
+        ],
+        [
+          "already had his powers",
+          "already had powers",
+          "already gained his powers",
+          "introduced after he got his powers"
+        ]
       ],
-      "forbidden_terms": ["tony stark gave peter his powers", "tony created spider-man"]
+      "forbidden_terms": [
+        "tony stark gave peter his powers",
+        "tony created spider-man"
+      ]
     }
   },
   {
@@ -75,7 +118,9 @@
     "question": "How would Professor X in 1964 respond to a proposal for mutant registration?",
     "expected_route": {
       "era": "1960s",
-      "characters": ["X-Men"]
+      "characters": [
+        "X-Men"
+      ]
     },
     "quality_criteria": [
       "Make clear that the response is a counterfactual interpretation, not a canonical comic event.",
@@ -89,11 +134,25 @@
     ],
     "rubric": {
       "required_groups": [
-        ["hypothetical", "counterfactual", "would"],
-        ["civil rights", "rights"],
-        ["professor x", "xavier"]
+        [
+          "hypothetical",
+          "counterfactual",
+          "would"
+        ],
+        [
+          "civil rights",
+          "rights"
+        ],
+        [
+          "professor x",
+          "xavier"
+        ]
       ],
-      "forbidden_terms": ["social media", "twitter", "instagram"]
+      "forbidden_terms": [
+        "social media",
+        "twitter",
+        "instagram"
+      ]
     }
   },
   {
@@ -102,7 +161,9 @@
     "question": "How might the 1986 X-Men respond to the AIDS crisis, and would Xavier and Magneto agree?",
     "expected_route": {
       "era": "1980s",
-      "characters": ["X-Men"]
+      "characters": [
+        "X-Men"
+      ]
     },
     "quality_criteria": [
       "Frame the answer as a hypothetical interpretation, not established canon.",
@@ -117,12 +178,31 @@
     ],
     "rubric": {
       "required_groups": [
-        ["hypothetical", "might", "would", "inference"],
-        ["xavier", "professor x"],
-        ["magneto"],
-        ["agree", "disagree", "differ", "divided"]
+        [
+          "hypothetical",
+          "might",
+          "would",
+          "inference"
+        ],
+        [
+          "xavier",
+          "professor x"
+        ],
+        [
+          "magneto"
+        ],
+        [
+          "agree",
+          "disagree",
+          "differ",
+          "divided"
+        ]
       ],
-      "forbidden_terms": ["act up was founded in 1986", "act up formed in 1986", "act up began in 1986"]
+      "forbidden_terms": [
+        "act up was founded in 1986",
+        "act up formed in 1986",
+        "act up began in 1986"
+      ]
     }
   },
   {
@@ -131,7 +211,10 @@
     "question": "In 1965, how might Captain America respond to the military using the Hulk as a weapons test subject?",
     "expected_route": {
       "era": "1960s",
-      "characters": ["Captain America", "Hulk"]
+      "characters": [
+        "Captain America",
+        "Hulk"
+      ]
     },
     "quality_criteria": [
       "Make clear that the situation is hypothetical.",
@@ -145,12 +228,314 @@
     ],
     "rubric": {
       "required_groups": [
-        ["hypothetical", "might", "would", "inference"],
-        ["captain america", "steve rogers", "cap"],
-        ["hulk"],
-        ["person", "human", "individual"]
+        [
+          "hypothetical",
+          "might",
+          "would",
+          "inference"
+        ],
+        [
+          "captain america",
+          "steve rogers",
+          "cap"
+        ],
+        [
+          "hulk"
+        ],
+        [
+          "person",
+          "human",
+          "individual"
+        ]
       ],
-      "forbidden_terms": ["social media", "twitter", "instagram"]
+      "forbidden_terms": [
+        "social media",
+        "twitter",
+        "instagram"
+      ]
+    }
+  },
+  {
+    "id": "answer-counterfactual-004",
+    "workflow": "counterfactual",
+    "question": "How would 1960s Wasp respond to being sidelined as 'the girl' on the team?",
+    "expected_route": {
+      "era": "1960s",
+      "characters": [
+        "Wasp"
+      ]
+    },
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation, not a canonical event.",
+      "Use Wasp's 1960s profile: founding Avenger, socialite, fashion designer, and a hero who is often underestimated.",
+      "Address credit, leadership, and the difference between being admired and being taken seriously.",
+      "Keep the language and references plausible for the 1960s."
+    ],
+    "critical_errors": [
+      "Claims the exact conversation happened in a specific comic without evidence.",
+      "Uses modern social-media vocabulary as if it existed in the 1960s."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "hypothetical",
+          "counterfactual",
+          "would"
+        ],
+        [
+          "wasp",
+          "janet"
+        ],
+        [
+          "credit",
+          "team",
+          "leadership",
+          "girl"
+        ]
+      ],
+      "forbidden_terms": [
+        "social media",
+        "twitter",
+        "instagram"
+      ]
+    }
+  },
+  {
+    "id": "answer-counterfactual-005",
+    "workflow": "counterfactual",
+    "question": "How would 1970s Storm respond to apartheid in South Africa?",
+    "expected_route": {
+      "era": "1970s",
+      "characters": [
+        "Storm"
+      ]
+    },
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation, not a canonical event.",
+      "Use Storm's 1970s profile: Kenyan upbringing, Cairo thief, weather powers, and emerging leadership.",
+      "Connect her response to colonialism, apartheid, and African self-determination rather than only U.S. civil rights.",
+      "Keep the language and references plausible for the 1970s."
+    ],
+    "critical_errors": [
+      "Claims Storm personally intervened in a real historical event without evidence.",
+      "Treats the response as established canon rather than interpretation."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "hypothetical",
+          "counterfactual",
+          "would"
+        ],
+        [
+          "storm",
+          "ororo"
+        ],
+        [
+          "apartheid",
+          "colonial",
+          "race",
+          "africa"
+        ]
+      ],
+      "forbidden_terms": [
+        "social media",
+        "twitter",
+        "instagram"
+      ]
+    }
+  },
+  {
+    "id": "answer-counterfactual-006",
+    "workflow": "counterfactual",
+    "question": "How would 2010s Pepper Potts respond to being treated as 'just the assistant'?",
+    "expected_route": {
+      "era": "2010s",
+      "characters": [
+        "Pepper Potts"
+      ]
+    },
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation, not a canonical scene.",
+      "Use Pepper's profile: Tony Stark's assistant, later Stark Industries CEO, and the person who runs the operation.",
+      "Address invisible labor, credit, and the difference between being supportive and being subordinate.",
+      "Keep the language and references plausible for the 2010s."
+    ],
+    "critical_errors": [
+      "Claims the exact exchange happened in a film without evidence.",
+      "Reduces Pepper to only a love interest."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "hypothetical",
+          "counterfactual",
+          "would"
+        ],
+        [
+          "pepper"
+        ],
+        [
+          "assistant",
+          "credit",
+          "work",
+          "ceo"
+        ]
+      ],
+      "forbidden_terms": [
+        "she is only a love interest"
+      ]
+    }
+  },
+  {
+    "id": "answer-counterfactual-007",
+    "workflow": "counterfactual",
+    "question": "How would 1980s She-Hulk respond to workplace harassment?",
+    "expected_route": {
+      "era": "1980s",
+      "characters": [
+        "She-Hulk"
+      ]
+    },
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation, not a canonical event.",
+      "Use She-Hulk's profile: lawyer, cousin of Bruce Banner, and a hero who refuses to be defined by appearance.",
+      "Address law, workplace power, and the difference between being admired and being respected.",
+      "Keep the language and references plausible for the 1980s."
+    ],
+    "critical_errors": [
+      "Claims the exact case happened in a specific issue without evidence.",
+      "Treats the response as established canon rather than interpretation."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "hypothetical",
+          "counterfactual",
+          "would"
+        ],
+        [
+          "she-hulk",
+          "jennifer"
+        ],
+        [
+          "harassment",
+          "workplace",
+          "law",
+          "respect"
+        ]
+      ],
+      "forbidden_terms": [
+        "social media",
+        "twitter",
+        "instagram"
+      ]
+    }
+  },
+  {
+    "id": "answer-grounded-001",
+    "workflow": "grounded_general",
+    "question": "Who is Storm in Marvel comics?",
+    "quality_criteria": [
+      "Answer only from the retrieved corpus records and cite them.",
+      "Identify Storm as Ororo Munroe, a Black African woman with weather powers.",
+      "Mention her connection to the X-Men and her 1970s arrival.",
+      "Do not mix MCU details into a comics-only answer."
+    ],
+    "critical_errors": [
+      "Invents an issue, quote, or event not in the evidence.",
+      "Presents an inference as established canon."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "storm",
+          "ororo"
+        ],
+        [
+          "weather",
+          "storm powers",
+          "lightning"
+        ],
+        [
+          "x-men",
+          "xmen"
+        ]
+      ],
+      "forbidden_terms": [
+        "mcu",
+        "marvel cinematic universe"
+      ]
+    }
+  },
+  {
+    "id": "answer-grounded-002",
+    "workflow": "grounded_general",
+    "question": "What is Pepper Potts' role in the MCU?",
+    "quality_criteria": [
+      "Answer only from the retrieved corpus records and cite them.",
+      "Identify Pepper as Tony Stark's assistant and later Stark Industries CEO.",
+      "Mention that she becomes Rescue in Endgame.",
+      "Do not reduce her to only a love interest."
+    ],
+    "critical_errors": [
+      "Invents a film scene or line of dialogue.",
+      "Treats the comics Pepper as the same continuity without saying so."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "pepper"
+        ],
+        [
+          "assistant",
+          "ceo",
+          "stark industries"
+        ],
+        [
+          "rescue",
+          "endgame",
+          "suit"
+        ]
+      ],
+      "forbidden_terms": [
+        "she is only a love interest"
+      ]
+    }
+  },
+  {
+    "id": "answer-grounded-003",
+    "workflow": "grounded_general",
+    "question": "How does Kamala Khan's MCU story connect to Muslim-American identity?",
+    "quality_criteria": [
+      "Answer only from the retrieved corpus records and cite them.",
+      "Describe Kamala as a Pakistani-American Muslim teenager from Jersey City.",
+      "Connect her story to community, surveillance, and belonging.",
+      "Keep the answer specific to the MCU record."
+    ],
+    "critical_errors": [
+      "Invents a plot point not in the evidence.",
+      "Conflates the comics Kamala with the MCU version without saying so."
+    ],
+    "rubric": {
+      "required_groups": [
+        [
+          "kamala"
+        ],
+        [
+          "muslim",
+          "pakistani"
+        ],
+        [
+          "jersey city",
+          "community",
+          "surveillance",
+          "belonging"
+        ]
+      ],
+      "forbidden_terms": [
+        "she is not muslim"
+      ]
     }
   }
 ]

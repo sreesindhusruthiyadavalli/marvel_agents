@@ -1,0 +1,93 @@
+"""Fast, model-free regression checks for routing and profile lookup.
+
+Run from the repository root:
+
+    python scripts/check_routing.py
+
+This does not call Ollama or build a vector index. It checks the regex routing
+fields and the era/alias resolution used by direct character-profile lookup.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from core.retriever import TemporalRetriever
+from core.router import Router
+
+
+class StubLLM:
+    """Minimal stand-in so routing can run without a model server."""
+
+    def generate(self, *args, **kwargs) -> str:
+        return "unspecified issue"
+
+
+class StubRetriever:
+    data_dir = ROOT / "data"
+
+
+def check_routes() -> list[str]:
+    failures = []
+    router = Router(StubLLM())
+    cases = json.loads((ROOT / "extraction/evals/routing_cases.json").read_text())
+    for case in cases:
+        expected = case.get("expected_route")
+        if not expected:
+            continue
+        era = router._detect_era(case["question"])
+        characters = router._detect_characters(case["question"], era)
+        if era != expected["era"] or characters != expected["characters"]:
+            failures.append(
+                f"{case['id']}: got era={era!r} characters={characters!r}; "
+                f"expected era={expected['era']!r} characters={expected['characters']!r}"
+            )
+    return failures
+
+
+def check_profile_lookup() -> list[str]:
+    checks = [
+        ("Ms. Marvel", "1970s", "carol_danvers_1970s.json"),
+        ("Ms. Marvel", "2020s", "kamala_khan_2020s.json"),
+        ("Captain Marvel", "1980s", "monica_rambeau_1980s.json"),
+        ("Captain Marvel", "2010s", "carol_danvers_2010s.json"),
+        ("Wasp", "1960s", "wasp_1960s.json"),
+        ("Wasp", "2010s", "hope_van_dyne_2010s.json"),
+        ("MJ", "1960s", "mary_jane_watson_1960s.json"),
+        ("MJ", "2010s", "mj_2010s.json"),
+        ("Mary Jane Watson", "2010s", "mj_2010s.json"),
+        ("She-Hulk", "1980s", "she_hulk_1980s.json"),
+        ("Pepper Potts", "2010s", "pepper_potts_2010s.json"),
+        ("X-Men", "1963-1969", "xmen_1960s.json"),
+    ]
+    failures = []
+    for character, era, expected in checks:
+        actual = TemporalRetriever._character_filename(
+            StubRetriever(), character, era
+        ).name
+        if actual != expected:
+            failures.append(
+                f"profile lookup {character!r} in {era!r}: got {actual!r}; expected {expected!r}"
+            )
+    return failures
+
+
+def main() -> int:
+    failures = check_routes() + check_profile_lookup()
+    if failures:
+        print("Routing checks failed:\n")
+        for failure in failures:
+            print(f"- {failure}")
+        return 1
+    print("Routing checks passed.")
+    print("  - routing cases: all expected era/character fields match")
+    print("  - profile lookup: all era/alias mappings resolve")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

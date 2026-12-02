@@ -1,11 +1,23 @@
 {
     "entity": "Tony Stark (Iron Man)",
     "era": "2000-2009",
+    "first_appearance": "Tales of Suspense #39 (1963)",
     "key_issues": [
         "Invincible Iron Man #1-50 (2007-09)",
         "Iron Man #1-10 (2005-06)",
         "Civil War (2006-07)"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "civil-war"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "traits": [
             "Public figure, celebrity, political voice",

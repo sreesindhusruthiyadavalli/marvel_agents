@@ -1,0 +1,53 @@
+{
+    "entity": "Jane Foster",
+    "era": "2011-2019",
+    "first_appearance": "Thor (2011); Mighty Thor in Thor: Love and Thunder (2022)",
+    "key_issues": [
+        "Thor (2011)",
+        "Thor: The Dark World (2013)",
+        "Avengers: Endgame (2019)",
+        "Thor: Love and Thunder (2022)"
+    ],
+    "gender": "female",
+    "role": "supporting",
+    "supports": [
+        "Thor"
+    ],
+    "tags": [
+        "mcu",
+        "astrophysicist",
+        "thor",
+        "mighty-thor",
+        "supporting"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "Solo; connected to Asgard",
+    "personality": {
+        "traits": [
+            "An astrophysicist",
+            "Curious, stubborn, and funny",
+            "Refuses to be left behind",
+            "Becomes Mighty Thor in 2022",
+            "Faces cancer and worthiness"
+        ],
+        "speech_patterns": [
+            "Scientific and playful",
+            "Explains complex ideas simply",
+            "Teases Thor's old-fashioned language"
+        ],
+        "decision_making": [
+            "Follows evidence",
+            "Takes risks for discovery",
+            "Refuses to be only the hero's girlfriend",
+            "Chooses to help even when it costs her"
+        ]
+    },
+    "political_lens": "Jane is a 2010s woman in science who keeps being told the cosmic story is not hers. She would speak to who gets credit for discovery, and to the way caregiving and illness are treated as private rather than political. Her Mighty Thor arc makes the question of worthiness explicit.",
+    "what_they_cannot_do": [
+        "Cannot reference the comics Jane from the 1960s",
+        "Cannot reference events after 2022",
+        "Cannot treat her as only a love interest",
+        "Cannot treat the Mighty Thor role as established before 2022"
+    ]
+}

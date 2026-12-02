@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.agents import MarvelQAOrchestrator
 from core.llm import LocalLLM
 from core.prompts import ANSWER_QUALITY_JUDGE_PROMPT, GENERAL_MARVEL_SYSTEM_PROMPT
 from core.reasoner import CounterfactualReasoner
@@ -150,6 +151,7 @@ def run_answer_cases(
     judge_mode: str,
 ) -> dict[str, Any]:
     reasoner = CounterfactualReasoner(llm, retriever)
+    orchestrator = MarvelQAOrchestrator(router, retriever, llm)
     results = []
 
     for case in load_cases("answer_quality_cases.json"):
@@ -162,6 +164,12 @@ def run_answer_cases(
                     system=GENERAL_MARVEL_SYSTEM_PROMPT,
                     temperature=0.3,
                 )
+            else:
+                answer = ""
+        elif case["workflow"] == "grounded_general":
+            if in_scope:
+                result = orchestrator.ask(case["question"])
+                answer = result["answer"] if result["status"] == "answered" else ""
             else:
                 answer = ""
         elif case["workflow"] == "counterfactual":
@@ -182,8 +190,8 @@ def run_answer_cases(
                 judgments["llm_judge"] = judge_answer(llm, case, answer) if answer else {
                     "score": 1,
                     "passed": False,
-                    "reason": "Scope routing rejected this answer-quality case.",
-                    "critical_errors": ["Expected an in-scope case to reach answer generation."],
+                    "reason": "The workflow returned no answer (out of scope or not covered by the corpus).",
+                    "critical_errors": ["Expected an in-scope, covered case to reach answer generation."],
                 }
             except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
                 judgments["llm_judge"] = {

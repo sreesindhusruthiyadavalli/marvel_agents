@@ -6,6 +6,17 @@
         "X-Men #1-30",
         "X-Men Annual #1-3"
     ],
+    "gender": "mixed",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "x-men",
+        "civil-rights"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "X-Men",
     "members": {
         "Professor X (Charles Xavier)": {
             "role": "Leader, teacher, geneticist",

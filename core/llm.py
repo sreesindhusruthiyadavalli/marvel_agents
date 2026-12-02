@@ -1,4 +1,6 @@
 """Local Ollama and hosted Gemini model clients."""
+from __future__ import annotations
+
 import os
 from typing import Optional
 

@@ -1,11 +1,23 @@
 {
     "entity": "X-Men (Classic Era)",
     "era": "1980-1989",
+    "first_appearance": "X-Men #1 (1963)",
     "key_issues": [
         "X-Men #137-141 (Days of Future Past, 1981)",
         "X-Factor #1-25 (1986-89)",
         "Uncanny X-Men #194-200 (1985-86)"
     ],
+    "gender": "mixed",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "x-men",
+        "aids-era"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "X-Men",
     "members": {
         "Cyclops (Scott Summers)": {
             "role": "Leader (post-Jean Grey death, 1980)",

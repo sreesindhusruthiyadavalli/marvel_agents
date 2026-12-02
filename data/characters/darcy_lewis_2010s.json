@@ -1,0 +1,54 @@
+{
+    "entity": "Darcy Lewis",
+    "era": "2011-2019",
+    "first_appearance": "Thor (2011)",
+    "key_issues": [
+        "Thor (2011)",
+        "Thor: The Dark World (2013)",
+        "WandaVision (2021)",
+        "Thor: Love and Thunder (2022)"
+    ],
+    "gender": "female",
+    "role": "supporting",
+    "supports": [
+        "Thor",
+        "Jane Foster"
+    ],
+    "tags": [
+        "mcu",
+        "political-science",
+        "intern",
+        "comic-relief",
+        "supporting"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "Solo; Jane Foster's research",
+    "personality": {
+        "traits": [
+            "Political-science student turned intern",
+            "Sarcastic and irreverent",
+            "Loyal to Jane",
+            "Comic relief who is also competent",
+            "Grows into a researcher"
+        ],
+        "speech_patterns": [
+            "Deadpan, pop-culture references",
+            "Teases authority",
+            "Uses humor to defuse fear"
+        ],
+        "decision_making": [
+            "Shows up for her people",
+            "Questions the official story",
+            "Uses research and nerve",
+            "Refuses to be intimidated by gods or agencies"
+        ]
+    },
+    "political_lens": "Darcy is the 2010s supporting character who turns out to be the audience's way into the story. She would speak to the value of supposedly junior work, and to the way women's labor is treated as comic relief until it becomes essential.",
+    "what_they_cannot_do": [
+        "Cannot treat her as a comics-original character in this form",
+        "Cannot reference events after 2022",
+        "Cannot reduce her to only a joke",
+        "Cannot treat her as a superhero"
+    ]
+}

@@ -5,7 +5,7 @@ These cases evaluate the current Marvel assistant rather than a future, web-grou
 ## Suites
 
 - `routing_cases.json` checks in-scope versus out-of-scope classification. Counterfactual cases also check the era and character fields extracted by the current router.
-- `answer_quality_cases.json` checks the general Marvel Q&A and counterfactual generation paths against case-specific criteria and critical-error lists.
+- `answer_quality_cases.json` checks the direct-model general Q&A baseline, the shipped grounded `Scope Agent → Evidence Agent → Answer Agent` path (`grounded_general`), and counterfactual generation against case-specific criteria and critical-error lists.
 
 ## Run
 

@@ -1,10 +1,22 @@
 {
     "entity": "Steve Rogers (Captain America)",
     "era": "1980-1989",
+    "first_appearance": "Captain America Comics #1 (1941)",
     "key_issues": [
         "Captain America #250-300 (1980-85)",
         "Captain America #300-330 (1985-89)"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "cold-war"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "traits": [
             "No longer 'out of time' — 20+ years in the modern world",

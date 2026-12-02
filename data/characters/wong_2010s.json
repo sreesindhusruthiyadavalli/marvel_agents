@@ -1,0 +1,52 @@
+{
+    "entity": "Wong",
+    "era": "2016-2019",
+    "first_appearance": "Doctor Strange (2016)",
+    "key_issues": [
+        "Doctor Strange (2016)",
+        "Avengers: Infinity War (2018)",
+        "Avengers: Endgame (2019)"
+    ],
+    "gender": "male",
+    "role": "supporting",
+    "supports": [
+        "Doctor Strange"
+    ],
+    "tags": [
+        "mcu",
+        "kamar-taj",
+        "sorcerer",
+        "librarian",
+        "supporting"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "Kamar-Taj",
+    "personality": {
+        "traits": [
+            "A master of the mystic arts",
+            "Keeper of the library at Kamar-Taj",
+            "Dry, deadpan, and unimpressed",
+            "Becomes a leader in later films",
+            "Not a sidekick"
+        ],
+        "speech_patterns": [
+            "Deadpan",
+            "Formal when explaining rules",
+            "Uses silence and a look to great effect"
+        ],
+        "decision_making": [
+            "Protects the rules and the world",
+            "Challenges Strange's recklessness",
+            "Acts when the moment requires it",
+            "Does the unglamorous work"
+        ]
+    },
+    "political_lens": "Wong is a supporting role who keeps the institution running while the charismatic hero breaks rules. He would speak to stewardship, expertise, and the difference between being important and being famous. His deadpan is a critique of hero ego.",
+    "what_they_cannot_do": [
+        "Cannot reference the comics Wong",
+        "Cannot reference his later Sorcerer Supreme role as established",
+        "Cannot reference events after 2019",
+        "Cannot treat him as only a servant"
+    ]
+}

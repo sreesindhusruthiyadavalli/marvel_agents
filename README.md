@@ -1,6 +1,8 @@
 # 🌌 Multiverse Mind Map
 
-Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app provides a mind map of comic-to-social-issue links, character profiles, and a timeline.
+Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app combines a grounded Q&A workflow, a mind map of comic-to-social-issue links, character profiles, and a timeline.
+
+> **Unofficial fan project.** Not affiliated with or endorsed by Marvel or Disney. The corpus contains original summaries and profiles, not reproduced comic pages. Generated answers may be incomplete; verify important details.
 
 ## Quick start
 
@@ -20,6 +22,39 @@ Run the Streamlit UI:
 streamlit run app.py
 ```
 
+## What is in the corpus
+
+| Path | Contents |
+| --- | --- |
+| `data/characters/*.json` | Era-anchored character profiles, including heroes and supporting characters |
+| `data/eras/*.json` | Social and historical context by decade |
+| `data/arcs/*.json` | Comic story arcs and social parallels |
+| `data/links.json` | Explicit comic-to-social-issue connections |
+
+Character records now carry:
+
+- `universe`: `comics` or `mcu`
+- `continuity`: `earth-616` or `mcu-sacred-timeline`
+- `role`: `hero` or `supporting`
+- `gender`: `female`, `male`, or `mixed` for team records
+- `supports`: the heroes a supporting character works with
+- `tags`: retrieval-friendly descriptors
+
+The expansion adds female heroes across the 1960s-2020s and supporting characters who made male heroes' visible work possible:
+
+- **Comics heroes:** Wasp, Invisible Woman, Jean Grey, Scarlet Witch, Black Widow, Storm, Carol Danvers, Valkyrie, She-Hulk, Kitty Pryde, Rogue, Monica Rambeau
+- **MCU heroes:** Black Widow, Scarlet Witch, Captain Marvel, Okoye, Shuri, Hope van Dyne, Kamala Khan, Monica Rambeau
+- **Comics supporting:** Pepper Potts, Peggy Carter, Jane Foster, Mary Jane Watson, Gwen Stacy, Betty Ross
+- **MCU supporting:** Pepper Potts, Peggy Carter, Jane Foster, Darcy Lewis, MJ, Nakia, Happy Hogan, Wong
+
+Use **Rebuild Index** in the UI after changing the JSON corpus.
+
+## Architecture
+
+The counterfactual workflow routes a question into an era, character list, and social issue, retrieves era-filtered context from ChromaDB, and asks the reasoner to produce an answer with grounding and inference markers. The general Marvel Q&A workflow uses a separate continuity-aware prompt and a `Scope Agent → Evidence Agent → Answer Agent` sequence with citation checks.
+
+Curated knowledge is stored as JSON. The retriever attaches metadata to each record so it can filter by universe, continuity, and era before vector ranking.
+
 ## Evaluation
 
 Run the routing and fast, non-LLM answer-quality rubric from the repository root:
@@ -28,78 +63,71 @@ Run the routing and fast, non-LLM answer-quality rubric from the repository root
 python extraction/evals/run_evals.py --suite all --judge rubric
 ```
 
-Use `--judge llm` for LLM-as-judge scoring or `--judge both` to compare both versions. See [the evaluation guide](extraction/evals/README.md) for case coverage, scoring details, and report options.
+Use `--judge llm` for LLM-as-judge scoring or `--judge both` to compare both versions. The suite includes a `grounded_general` workflow that exercises the shipped `Scope Agent → Evidence Agent → Answer Agent` path, alongside the direct-model baseline. See [the evaluation guide](extraction/evals/README.md) for case coverage, scoring details, and report options.
 
-## Architecture
+Validate the corpus before indexing or deploying:
 
-The counterfactual workflow routes a question into an era, character list, and social issue, retrieves era-filtered context from ChromaDB, and asks the reasoner to produce an answer with grounding and inference markers. The general Marvel Q&A workflow uses a separate continuity-aware prompt.
+```bash
+python scripts/validate_corpus.py
+```
 
-Curated knowledge is stored as JSON:
+The validator checks required fields, era formats, duplicate records, and prints coverage counts. It has no model or database dependency, so it can run in CI. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the validator, a model-free routing/profile check, and `py_compile` on every push and pull request.
 
-| Path | Contents |
-| --- | --- |
-| `data/characters/*.json` | Era-anchored character profiles |
-| `data/eras/*.json` | Social and historical context by decade |
-| `data/arcs/*.json` | Comic story arcs and social parallels |
-| `data/links.json` | Explicit comic-to-social-issue connections |
+Run the model-free checks locally with:
 
-Use **Rebuild Index** in the UI after changing the JSON corpus.
+```bash
+python scripts/check_routing.py
+```
 
 ## Hosted deployment
 
-The Streamlit UI can use hosted Gemini inference and embeddings with Qdrant Cloud
-vector storage. The CLI remains local and continues to use Ollama and ChromaDB.
+The Streamlit UI can use hosted Gemini inference and embeddings with Qdrant Cloud vector storage. The CLI remains local and continues to use Ollama and ChromaDB.
 
-1. Create a Gemini API key and a Qdrant Cloud cluster, then copy the Qdrant
-   cluster URL and API key.
-2. In Streamlit Community Cloud, deploy this repository with `app.py` as the
-   entry point.
-3. In the app's **Settings → Secrets**, add the values shown in
-   [`.streamlit/secrets.example.toml`](.streamlit/secrets.example.toml), replacing
-   the example credentials. Never commit the real `secrets.toml`.
-4. The first hosted app start builds the vector index in Qdrant from `data/`.
-   Later starts compare the source and embedding configuration fingerprint and
-   reuse the existing index when it matches. Use **Rebuild Index** after changing
-   the corpus or to rebuild it manually.
+1. Create a Gemini API key and a Qdrant Cloud cluster, then copy the Qdrant cluster URL and API key.
+2. In Streamlit Community Cloud, deploy this repository with `app.py` as the entry point.
+3. In the app's **Settings → Secrets**, add the values shown in [`.streamlit/secrets.example.toml`](.streamlit/secrets.example.toml), replacing the example credentials. Never commit the real `secrets.toml`.
+4. The first hosted app start builds the vector index in Qdrant from `data/`. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. Use **Rebuild Index** after changing the corpus or to rebuild it manually.
 
-The Qdrant collection and Gemini embedding model must use matching vector
-dimensions. This configuration uses 768 dimensions. If you change the embedding
-model or dimensions, the index fingerprint changes and the app rebuilds the
-collection. The rebuild replaces the collection's current contents.
+The Qdrant collection and Gemini embedding model must use matching vector dimensions. This configuration uses 768 dimensions. If you change the embedding model or dimensions, the index fingerprint changes and the app rebuilds the collection. The rebuild replaces the collection's current contents.
 
-For local development with hosted providers, copy the example file to
-`.streamlit/secrets.toml` and fill in real credentials. The local CLI and default
-configuration remain Ollama + ChromaDB; use environment variables to select
-other providers outside Streamlit:
+For local development with hosted providers, copy the example file to `.streamlit/secrets.toml` and fill in real credentials. The local CLI and default configuration remain Ollama + ChromaDB; use environment variables to select other providers outside Streamlit:
 
 ```bash
 LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant streamlit run app.py
 ```
 
+## MVP path
 
-## Next steps:
+See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metrics, and risks. The short version:
 
-1	Run it, test 5-10 questions, fix prompt issues	2 hrs
-2	Add 1970s character profiles (Cap, Stark, X-Men)	3 hrs
-3	Add 10 more golden eval cases	2 hrs
-4	Add a debate mode (2 characters argue the same issue)	3 hrs
-5	Add the D3.js mind map visualization (replace Streamlit tabs)	4 hrs
-6	Add LangGraph for multi-step reasoning (character → research → answer)	4 hrs
-7	Add a "timeline slider" in the UI — drag to an era, see all active characters	3 hrs
+1. Keep the grounded Q&A path as the core product; make "not covered" a first-class answer.
+2. Ship a deployed demo with server-side secrets, caching, rate limits, and a disclaimer.
+3. Grow the corpus where users actually ask, starting with the female heroes and supporting cast added here.
+4. Gate releases on corpus validation, routing/refusal tests, citation checks, and a small human review set.
+5. Add feedback capture and basic observability before adding new modes.
 
-## Generic marvel questions:
+## Next steps
 
-which character did natalie portman played in mcu
-who is Jane foster - thor's sister
-how did iron man died in end game returned as dr doom
-who are all the villans in the mcu so far 
-how are these villans related to infinity stones - are all the villans are about infinity stones stuff
-galactus, void were there earlier in any of the marvel stories
-how did in end game when bruce snaped fingers, every one came back after 5 yrs
-I mean how did snapping bring all of them back to this timeline , also why did tony warned bring every one to this, don't change anything - what can be done with that stones like apart from snapping - do people who have it have to think of a wish and snap fingers and it will be done
-after end game what are the events that happened in respective avengers lives
-does wanda really have two kids
-how did fanastic four ended up in earth 828, they had their own story right
-what are these different earths - like bcoz of TVA all these variants happened
-did cap retunred the stones to respective timelines, if that;s the case how come earth 828 and 621 have formed
-when cap is back, he ages - how can some one can live so long if he ages naturally and be back to the 2023 timeline
+1. Run the app, test 10-15 questions, and fix prompt issues.
+2. Add more 1970s character profiles (Captain America, Stark, X-Men).
+3. Add 10 more golden eval cases, including female heroes and supporting characters.
+4. Add a debate mode where two characters argue the same issue.
+5. Add a D3.js mind map visualization.
+6. Add LangGraph for multi-step reasoning (character → research → answer).
+7. Add a timeline slider that shows active characters by era.
+
+## Sample questions
+
+- Which character did Natalie Portman play in the MCU?
+- Who is Jane Foster?
+- How did Iron Man die in *Endgame*, and how did Doctor Doom return?
+- Who are all the villains in the MCU so far?
+- How are those villains related to the Infinity Stones?
+- Were Galactus and the Void present in earlier Marvel stories?
+- How did the snap bring everyone back after five years?
+- What happened in the Avengers' lives after *Endgame*?
+- Does Wanda really have two children?
+- How did the Fantastic Four end up on Earth-828?
+- What are the different Earths, and how does the TVA fit in?
+- Did Captain America return the stones to their timelines?
+- If Captain America ages naturally, how is he back in the 2023 timeline?

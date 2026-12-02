@@ -1,0 +1,160 @@
+{
+    "era": "2010-2019",
+    "social_issues": [
+        {
+            "name": "Surveillance & the Security State",
+            "key_events": [
+                "Snowden disclosures (2013)",
+                "NSA metadata programs debated publicly",
+                "Drone warfare expands",
+                "Patriot Act provisions renewed (2011)",
+                "Encryption and platform moderation become public fights"
+            ],
+            "cultural_tone": "Post-9/11 security logic meets ubiquitous data; privacy is treated as a personal preference rather than a right",
+            "language_of_the_era": [
+                "metadata",
+                "the cloud",
+                "terror watchlist",
+                "encryption",
+                "oversight"
+            ]
+        },
+        {
+            "name": "Financial Crisis & Inequality",
+            "key_events": [
+                "2008 crash aftermath and foreclosures",
+                "Occupy Wall Street (2011)",
+                "Austerity politics in Europe",
+                "Recovery uneven by race and region",
+                "Gig work expands"
+            ],
+            "cultural_tone": "Anger at elites, precarity, generational inequality, and distrust of institutions that recovered before households did",
+            "language_of_the_era": [
+                "the 1 percent",
+                "bailout",
+                "austerity",
+                "gig economy",
+                "student debt"
+            ]
+        },
+        {
+            "name": "Climate & Environmental Justice",
+            "key_events": [
+                "Hurricane Sandy (2012)",
+                "Paris Agreement (2015)",
+                "Standing Rock protests (2016)",
+                "Youth climate strikes (2018-19)",
+                "Extreme-weather coverage becomes routine"
+            ],
+            "cultural_tone": "Urgency, global inequality, and youth-led activism; the question shifts from whether to act to who pays",
+            "language_of_the_era": [
+                "carbon",
+                "extraction",
+                "climate justice",
+                "just transition",
+                "resilience"
+            ]
+        },
+        {
+            "name": "Marriage Equality & LGBTQ+ Rights",
+            "key_events": [
+                "Don't Ask, Don't Tell repeal (2011)",
+                "Obergefell v. Hodges (2015)",
+                "Trans visibility rises",
+                "Backlash over bathroom bills and religious exemptions"
+            ],
+            "cultural_tone": "Legal victory and cultural backlash at the same time; visibility is both safer and more contested",
+            "language_of_the_era": [
+                "marriage equality",
+                "visibility",
+                "pronouns",
+                "religious liberty",
+                "conversion therapy"
+            ]
+        },
+        {
+            "name": "Black Lives Matter & Police Accountability",
+            "key_events": [
+                "Trayvon Martin killing (2012)",
+                "Black Lives Matter founded (2013)",
+                "Ferguson protests (2014)",
+                "Charleston church shooting (2015)",
+                "NFL protests (2016)"
+            ],
+            "cultural_tone": "Racial justice, state violence, memorial, and a demand to name systemic patterns rather than isolated incidents",
+            "language_of_the_era": [
+                "Black Lives Matter",
+                "systemic racism",
+                "accountability",
+                "solidarity",
+                "state violence"
+            ]
+        },
+        {
+            "name": "#MeToo & Sexual Violence",
+            "key_events": [
+                "#MeToo goes viral (2017)",
+                "Weinstein revelations (2017)",
+                "Time's Up (2018)",
+                "Kavanaugh hearings (2018)",
+                "Workplace NDAs become a public issue"
+            ],
+            "cultural_tone": "Survivor testimony, institutional reckoning, and a fight over who is believed",
+            "language_of_the_era": [
+                "believe survivors",
+                "consent",
+                "power imbalance",
+                "accountability",
+                "NDA"
+            ]
+        },
+        {
+            "name": "Immigration & Islamophobia",
+            "key_events": [
+                "Syrian refugee crisis",
+                "Travel ban (2017)",
+                "Family separation policy (2018)",
+                "DACA fights",
+                "Sanctuary-city conflicts"
+            ],
+            "cultural_tone": "Border anxiety, xenophobia, sanctuary, and a contest over who counts as a legitimate member of the nation",
+            "language_of_the_era": [
+                "refugee",
+                "asylum",
+                "sanctuary",
+                "Islamophobia",
+                "border"
+            ]
+        },
+        {
+            "name": "Digital Misinformation",
+            "key_events": [
+                "Social media becomes the primary news gatekeeper",
+                "2016 election misinformation",
+                "Cambridge Analytica (2018)",
+                "Deepfakes emerge",
+                "Platform moderation debates"
+            ],
+            "cultural_tone": "Epistemic crisis, polarization, and the realization that attention is the product",
+            "language_of_the_era": [
+                "fake news",
+                "algorithm",
+                "platform",
+                "misinformation",
+                "engagement"
+            ]
+        }
+    ],
+    "comics_published": [
+        "Captain Marvel (2012) — Carol Danvers takes the name",
+        "Hawkeye (2012) — Kate Bishop and Clint Barton share the title",
+        "Ms. Marvel (2014) — Kamala Khan debuts",
+        "Thor (2014) — Jane Foster becomes Mighty Thor",
+        "Black Widow (2014)",
+        "She-Hulk (2014)",
+        "Spider-Gwen (2014) — Gwen Stacy of Earth-65",
+        "A-Force (2015) — all-female Avengers team",
+        "The Unbeatable Squirrel Girl (2015)",
+        "Moon Girl and Devil Dinosaur (2015)"
+    ]
+}

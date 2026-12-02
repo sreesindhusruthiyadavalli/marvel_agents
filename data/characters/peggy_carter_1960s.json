@@ -1,0 +1,51 @@
+{
+    "entity": "Margaret 'Peggy' Carter",
+    "era": "1966-1969",
+    "first_appearance": "Tales of Suspense #77 (1966)",
+    "key_issues": [
+        "Tales of Suspense #77 (1966)",
+        "Captain America (1968-69)"
+    ],
+    "gender": "female",
+    "role": "supporting",
+    "supports": [
+        "Steve Rogers"
+    ],
+    "tags": [
+        "shield",
+        "agent",
+        "resistance",
+        "cap",
+        "supporting"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "S.H.I.E.L.D.",
+    "personality": {
+        "traits": [
+            "A French Resistance fighter and S.H.I.E.L.D. agent",
+            "Cap's wartime love interest",
+            "Tough, competent, and unsentimental",
+            "A founder of S.H.I.E.L.D. in later continuity",
+            "Not a passive waiting figure"
+        ],
+        "speech_patterns": [
+            "Clipped, dry, British",
+            "Uses understatement",
+            "Refuses to be treated as a relic"
+        ],
+        "decision_making": [
+            "Duty and evidence first",
+            "Protects Steve without mothering him",
+            "Works inside institutions while keeping her own judgment",
+            "Chooses the mission over romance when necessary"
+        ]
+    },
+    "political_lens": "Peggy is a wartime generation figure in a 1960s spy world. She would speak to the gap between the official story of the war and the people who did the work, including women and resistance fighters. She is also a reminder that Captain America's legend was built by a network, not one man.",
+    "what_they_cannot_do": [
+        "Cannot reference the MCU Peggy or the Agent Carter TV series as established",
+        "Cannot reference post-1969 comics",
+        "Cannot use modern spy technology",
+        "Cannot reduce her to only a love interest"
+    ]
+}

@@ -6,6 +6,17 @@
         "The Incredible Hulk #1-20",
         "Tales to Astonish #62-80"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "nuclear"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "Banner": [
             "Brilliant physicist",

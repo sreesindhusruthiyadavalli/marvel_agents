@@ -1,4 +1,6 @@
 """Intent router: extracts era, characters, and social issue from the question."""
+from __future__ import annotations
+
 import re
 from core.llm import LocalLLM
 
@@ -16,18 +18,48 @@ class Router:
         "1980s": r"198[0-9]|eighties|80s",
         "1990s": r"199[0-9]|nineties|90s",
         "2000s": r"200[0-9]|two thousands|00s",
+        "2010s": r"201[0-9]|twenty-tens|twenty tens",
+        "2020s": r"202[0-9]|twenty-twenties|twenty twenties",
     }
     
     CHARACTER_PATTERNS = {
-        "Tony Stark": r"stark|iron man|tony",
-        "Captain America": r"captain america|cap|steve rogers",
-        "X-Men": r"x-?men|professor x|xavier|cyclops|magneto|jean grey",
-        "Hulk": r"hulk|bruce banner",
-        "Spider-Man": r"spider-?man|peter parker",
-        "Doctor Strange": r"strange|doctor strange",
-        "Wolverine": r"wolverine|logan",
-        "Thor": r"thor|odinson",
-        "Black Panther": r"black panther|t'challa",
+        "Tony Stark": r"\b(?:tony stark|iron man|tony)\b",
+        "Captain America": r"\b(?:captain america|steve rogers|cap)\b",
+        "X-Men": r"\b(?:x-?men|professor x|xavier|cyclops|magneto)\b",
+        "Hulk": r"(?<!-)\b(?:hulk|bruce banner)\b",
+        "Spider-Man": r"\b(?:spider-?man|peter parker)\b",
+        "Doctor Strange": r"\b(?:doctor strange|dr\.? strange|stephen strange)\b",
+        "Wolverine": r"\b(?:wolverine|logan)\b",
+        "Thor": r"\b(?:thor|odinson)\b",
+        "Black Panther": r"\b(?:black panther|t'challa)\b",
+        "Wasp": r"\b(?:wasp|janet van dyne)\b",
+        "Invisible Woman": r"\b(?:invisible woman|sue storm|susan storm)\b",
+        "Jean Grey": r"\b(?:jean grey|marvel girl)\b",
+        "Scarlet Witch": r"\b(?:scarlet witch|wanda maximoff)\b",
+        "Black Widow": r"\b(?:black widow|natasha romanoff)\b",
+        "Storm": r"\b(?:storm|ororo munroe)\b",
+        "Carol Danvers": r"\b(?:carol danvers|captain marvel)\b",
+        "Ms. Marvel": r"\bms\.? marvel\b",
+        "Valkyrie": r"\b(?:valkyrie|brunnhilde)\b",
+        "She-Hulk": r"\b(?:she-hulk|jennifer walters)\b",
+        "Kitty Pryde": r"\b(?:kitty pryde|shadowcat)\b",
+        "Rogue": r"\brogue\b",
+        "Monica Rambeau": r"\bmonica rambeau\b",
+        "Okoye": r"\bokoye\b",
+        "Shuri": r"\bshuri\b",
+        "Hope van Dyne": r"\bhope van dyne\b",
+        "Kamala Khan": r"\bkamala khan\b",
+        "Pepper Potts": r"\b(?:pepper potts|rescue)\b",
+        "Peggy Carter": r"\b(?:peggy carter|agent carter)\b",
+        "Jane Foster": r"\bjane foster\b",
+        "Mary Jane Watson": r"\b(?:mary jane watson|mary jane)\b",
+        "MJ": r"\bmj\b",
+        "Gwen Stacy": r"\b(?:gwen stacy|spider-gwen)\b",
+        "Betty Ross": r"\bbetty ross\b",
+        "Darcy Lewis": r"\bdarcy lewis\b",
+        "Nakia": r"\bnakia\b",
+        "Happy Hogan": r"\bhappy hogan\b",
+        "Wong": r"\bwong\b",
     }
     
     def __init__(self, llm: LocalLLM):
@@ -66,7 +98,7 @@ class Router:
         era = self._detect_era(question)
         
         # 2. Character detection
-        characters = self._detect_characters(question)
+        characters = self._detect_characters(question, era)
         
         # 3. Social issue (LLM extraction)
         social_issue = self._extract_social_issue(question, era, characters)
@@ -93,12 +125,21 @@ class Router:
                 return era
         return "1960s"  # Default
     
-    def _detect_characters(self, question: str) -> list[str]:
+    def _detect_characters(self, question: str, era: str | None = None) -> list[str]:
         q_lower = question.lower()
         found = []
         for char, pattern in self.CHARACTER_PATTERNS.items():
             if re.search(pattern, q_lower):
                 found.append(char)
+        # In the 1980s comics, "Captain Marvel" is Monica Rambeau, not Carol Danvers.
+        if (
+            era == "1980s"
+            and "Carol Danvers" in found
+            and "captain marvel" in q_lower
+            and "carol" not in q_lower
+            and "danvers" not in q_lower
+        ):
+            found = ["Monica Rambeau" if char == "Carol Danvers" else char for char in found]
         return found if found else ["X-Men"]  # Default
     
     def _extract_social_issue(self, question: str, era: str, characters: list[str]) -> str:

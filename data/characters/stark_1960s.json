@@ -7,6 +7,17 @@
         "Avengers #1-15",
         "Iron Man #1-5"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "industrialist"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "traits": [
             "Arrogant genius inventor",

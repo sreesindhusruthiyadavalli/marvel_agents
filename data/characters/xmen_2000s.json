@@ -1,12 +1,24 @@
 {
     "entity": "X-Men (Post-9/11 Era)",
     "era": "2000-2009",
+    "first_appearance": "X-Men #1 (1963)",
     "key_issues": [
         "X-Men: M (2005)",
         "House of M (2005)",
         "Civil War: X-Men (2006-07)",
         "Uncanny X-Men #400-450"
     ],
+    "gender": "mixed",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "x-men",
+        "post-9-11"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "X-Men",
     "members": {
         "Professor X": {
             "role": "Leader, but increasingly desperate",

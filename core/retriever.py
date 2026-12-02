@@ -1,4 +1,6 @@
 """Temporal RAG with ChromaDB. Key feature: era filtering."""
+from __future__ import annotations
+
 import json
 import hashlib
 import os
@@ -71,6 +73,11 @@ class TemporalRetriever:
             "type": models.PayloadSchemaType.KEYWORD,
             "era_start": models.PayloadSchemaType.INTEGER,
             "era_end": models.PayloadSchemaType.INTEGER,
+            "universe": models.PayloadSchemaType.KEYWORD,
+            "continuity": models.PayloadSchemaType.KEYWORD,
+            "gender": models.PayloadSchemaType.KEYWORD,
+            "role": models.PayloadSchemaType.KEYWORD,
+            "team": models.PayloadSchemaType.KEYWORD,
         }
         for field_name, field_schema in fields.items():
             if field_name not in schema:
@@ -83,7 +90,7 @@ class TemporalRetriever:
     
     def _source_fingerprint(self) -> str:
         digest = hashlib.sha256()
-        digest.update(b"multiverse-index-v3")
+        digest.update(b"multiverse-index-v4")
         digest.update(type(self.llm).__name__.encode("utf-8"))
         digest.update(getattr(self.llm, "embedding_model", "nomic-embed-text").encode("utf-8"))
         digest.update(str(getattr(self.llm, "embedding_dimensions", "default")).encode("utf-8"))
@@ -118,18 +125,47 @@ class TemporalRetriever:
         metadatas = []
         ids = []
         
+        # Corpus records without explicit continuity metadata are labeled
+        # comics/unspecified: their files describe comic eras and issues, but
+        # do not establish a more precise continuity.
+        def metadata_for(kind: str, data: dict, path: Path) -> dict:
+            if kind == "character":
+                source_title = "; ".join(data.get("key_issues", [])) or data["entity"]
+                era = data["era"]
+            elif kind == "era":
+                source_title = "; ".join(data.get("comics_published", [])) or data["era"]
+                era = data["era"]
+            elif kind == "arc":
+                source_title = data.get("arc", path.stem)
+                era = data["era"]
+            else:
+                source_title = data.get("comic_event", path.stem)
+                era = ""
+            result = {
+                "type": kind,
+                "entity": data.get("entity") or data.get("arc") or source_title,
+                "universe": str(data.get("universe", "comics")).lower(),
+                "continuity": str(data.get("continuity", "unspecified")).lower(),
+                "source_title": source_title,
+                "source_type": kind,
+                "source_path": path.relative_to(self.data_dir).as_posix(),
+                "era": era,
+                "era_start": self._era_start(era) if era else 0,
+                "era_end": self._era_end(era) if era else 9999,
+                "gender": str(data.get("gender", "unspecified")).lower() if kind == "character" else "unspecified",
+                "role": str(data.get("role", "character")).lower() if kind == "character" else kind,
+                "team": str(data.get("team", "")),
+                "tags": ", ".join(data.get("tags", [])),
+                "supports": ", ".join(data.get("supports", [])),
+            }
+            return result
+
         # Load characters
         for f in self.data_dir.glob("characters/*.json"):
             data = json.loads(f.read_text())
             text = self._character_to_text(data)
             docs.append(text)
-            metadatas.append({
-                "type": "character",
-                "entity": data["entity"],
-                "era": data["era"],
-                "era_start": self._era_start(data["era"]),
-                "era_end": self._era_end(data["era"]),
-            })
+            metadatas.append(metadata_for("character", data, f))
             ids.append(f"char_{f.stem}")
         
         # Load eras
@@ -137,13 +173,7 @@ class TemporalRetriever:
             data = json.loads(f.read_text())
             text = self._era_to_text(data)
             docs.append(text)
-            metadatas.append({
-                "type": "era",
-                "entity": data["era"],
-                "era": data["era"],
-                "era_start": self._era_start(data["era"]),
-                "era_end": self._era_end(data["era"]),
-            })
+            metadatas.append(metadata_for("era", data, f))
             ids.append(f"era_{f.stem}")
         
         # Load arcs
@@ -151,17 +181,12 @@ class TemporalRetriever:
             data = json.loads(f.read_text())
             text = self._arc_to_text(data)
             docs.append(text)
-            metadatas.append({
-                "type": "arc",
-                "entity": data["arc"],
-                "era": data["era"],
-                "era_start": self._era_start(data["era"]),
-                "era_end": self._era_end(data["era"]),
-            })
+            metadatas.append(metadata_for("arc", data, f))
             ids.append(f"arc_{f.stem}")
         
         # Load links
         links = json.loads((self.data_dir / "links.json").read_text())
+        links_path = self.data_dir / "links.json"
         for i, link in enumerate(links["links"]):
             text = (
                 f"Link: {link['comic_event']} ↔ {link['social_event']}. "
@@ -169,13 +194,7 @@ class TemporalRetriever:
                 f"Characters: {', '.join(link['characters'])}."
             )
             docs.append(text)
-            metadatas.append({
-                "type": "link",
-                "entity": link["comic_event"],
-                "era": "",
-                "era_start": 0,
-                "era_end": 9999,
-            })
+            metadatas.append(metadata_for("link", link, links_path))
             ids.append(f"link_{i}")
         
         # Embed and persist the corpus. The remote fingerprint avoids re-embedding
@@ -233,6 +252,83 @@ class TemporalRetriever:
         This is the temporal gating mechanism.
         """
         return self.retrieve_batch([query], era, top_k=top_k)[0]
+
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        universe: str | None = None,
+        continuity: str | None = None,
+    ) -> list[dict]:
+        """Search the full corpus, optionally filtering by universe/continuity."""
+        try:
+            query_embedding = self.llm.embed_many(
+                [query], task_type="RETRIEVAL_QUERY"
+            )[0]
+        except TypeError:
+            query_embedding = self.llm.embed_many([query])[0]
+
+        filters = []
+        if universe:
+            filters.append({"universe": {"$eq": universe.lower()}})
+        if continuity:
+            filters.append({"continuity": {"$eq": continuity.strip().lower()}})
+
+        if self.backend == "chroma":
+            kwargs = {
+                "query_embeddings": [query_embedding],
+                "n_results": top_k,
+            }
+            if filters:
+                kwargs["where"] = filters[0] if len(filters) == 1 else {"$and": filters}
+            results = self.collection.query(**kwargs)
+            documents = results.get("documents", [[]])[0]
+            metadatas = results.get("metadatas", [[]])[0]
+            distances = results.get("distances", [[]])[0]
+            ids = results.get("ids", [[]])[0]
+            return [
+                {
+                    "id": doc_id,
+                    "text": document,
+                    "metadata": metadata,
+                    "distance": distance,
+                }
+                for doc_id, document, metadata, distance in zip(
+                    ids, documents, metadatas, distances
+                )
+            ]
+
+        from qdrant_client import models
+
+        conditions = []
+        if universe:
+            conditions.append(models.FieldCondition(
+                key="universe", match=models.MatchValue(value=universe.lower())
+            ))
+        if continuity:
+            conditions.append(models.FieldCondition(
+                key="continuity", match=models.MatchValue(value=continuity.strip().lower())
+            ))
+        query_filter = models.Filter(must=conditions) if conditions else None
+        result = self.qdrant.query_points(
+            collection_name=self.collection_name,
+            query=query_embedding,
+            query_filter=query_filter,
+            limit=top_k,
+            with_payload=True,
+        )
+        return [
+            {
+                "id": str(point.id),
+                "text": (point.payload or {}).get("text", ""),
+                "metadata": {
+                    key: value for key, value in (point.payload or {}).items()
+                    if key not in {"text", "index_fingerprint"}
+                },
+                "distance": 1.0 - point.score,
+            }
+            for point in result.points
+        ]
 
     def retrieve_batch(self, queries: list[str], era: str, top_k: int = 5) -> list[list[dict]]:
         """Retrieve several queries for one era using a single embedding request."""
@@ -352,6 +448,13 @@ class TemporalRetriever:
         )
         return (
             f"{data['entity']} in the {data['era']}. "
+            f"Role: {data.get('role', 'character')}. "
+            f"Gender: {data.get('gender', 'unspecified')}. "
+            f"Universe: {data.get('universe', 'comics')}. "
+            f"Continuity: {data.get('continuity', 'unspecified')}. "
+            f"Team: {data.get('team', 'N/A')}. "
+            f"Supports: {', '.join(data.get('supports', []))}. "
+            f"Tags: {', '.join(data.get('tags', []))}. "
             f"First appeared: {data.get('first_appearance', 'unknown')}. "
             f"Key issues: {', '.join(data.get('key_issues', []))}. "
             f"Personality: {', '.join(p.get('traits', []))}. "
@@ -379,7 +482,7 @@ class TemporalRetriever:
         return f"Arc: {data['arc']} ({data['era']}, {data['issues']}). Themes: {themes}. Social parallels: {parallels}."
     
     def _character_filename(self, character: str, era: str) -> Path:
-        # Map character name to filename
+        # Map display names and aliases to the stable filename stems used in data/characters.
         char_map = {
             "Tony Stark": "stark",
             "Stark": "stark",
@@ -390,9 +493,73 @@ class TemporalRetriever:
             "Professor X": "xmen",
             "Hulk": "hulk",
             "Bruce Banner": "hulk",
+            "Wasp": "wasp",
+            "Janet van Dyne": "wasp",
+            "Invisible Woman": "invisible_woman",
+            "Sue Storm": "invisible_woman",
+            "Susan Storm": "invisible_woman",
+            "Jean Grey": "jean_grey",
+            "Marvel Girl": "jean_grey",
+            "Scarlet Witch": "scarlet_witch",
+            "Wanda Maximoff": "scarlet_witch",
+            "Black Widow": "black_widow",
+            "Natasha Romanoff": "black_widow",
+            "Storm": "storm",
+            "Ororo Munroe": "storm",
+            "Carol Danvers": "carol_danvers",
+            "Captain Marvel": "carol_danvers",
+            "Ms. Marvel": "ms_marvel",
+            "Valkyrie": "valkyrie",
+            "Brunnhilde": "valkyrie",
+            "She-Hulk": "she_hulk",
+            "Jennifer Walters": "she_hulk",
+            "Kitty Pryde": "kitty_pryde",
+            "Shadowcat": "kitty_pryde",
+            "Rogue": "rogue",
+            "Anna Marie": "rogue",
+            "Monica Rambeau": "monica_rambeau",
+            "Okoye": "okoye",
+            "Shuri": "shuri",
+            "Hope van Dyne": "hope_van_dyne",
+            "Kamala Khan": "kamala_khan",
+            "Pepper Potts": "pepper_potts",
+            "Rescue": "pepper_potts",
+            "Peggy Carter": "peggy_carter",
+            "Agent Carter": "peggy_carter",
+            "Jane Foster": "jane_foster",
+            "Mary Jane Watson": "mary_jane_watson",
+            "Mary Jane": "mary_jane_watson",
+            "MJ": "mj",
+            "Gwen Stacy": "gwen_stacy",
+            "Spider-Gwen": "gwen_stacy",
+            "Betty Ross": "betty_ross",
+            "Elizabeth Ross": "betty_ross",
+            "Darcy Lewis": "darcy_lewis",
+            "Nakia": "nakia",
+            "Happy Hogan": "happy_hogan",
+            "Wong": "wong",
         }
         base = char_map.get(character, character.lower().replace(" ", "_"))
-        era_key = era[:2] + "s"  # "1963-1969" → "1960s"
+        try:
+            start_year = int(era[:4])
+        except (TypeError, ValueError):
+            start_year = 1960
+
+        # Resolve mantles and shared names by decade. The same alias can point to
+        # different people across eras (Ms. Marvel, Wasp, Captain Marvel, MJ).
+        if base == "ms_marvel":
+            base = "kamala_khan" if start_year >= 2010 else "carol_danvers"
+        elif base == "carol_danvers" and character == "Captain Marvel" and 1980 <= start_year < 1990:
+            base = "monica_rambeau"
+        elif base == "wasp" and start_year >= 2010:
+            base = "hope_van_dyne"
+        elif base == "mj" and start_year < 2010:
+            base = "mary_jane_watson"
+        elif base == "mary_jane_watson" and start_year >= 2010:
+            base = "mj"
+
+        # "1963-1969" and "1960s" both map to "1960s"; "2010s" maps to "2010s".
+        era_key = f"{start_year // 10 * 10}s"
         return self.data_dir / "characters" / f"{base}_{era_key}.json"
     
     def _era_start(self, era: str) -> int:

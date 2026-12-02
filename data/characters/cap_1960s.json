@@ -6,6 +6,17 @@
         "Avengers #1-30",
         "Captain America #98-120"
     ],
+    "gender": "male",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "comics",
+        "avenger",
+        "wwii"
+    ],
+    "universe": "comics",
+    "continuity": "earth-616",
+    "team": "Avengers",
     "personality": {
         "traits": [
             "WWII veteran frozen in ice, thawed in 1964",

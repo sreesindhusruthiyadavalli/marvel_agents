@@ -1,0 +1,49 @@
+{
+    "entity": "Monica Rambeau",
+    "era": "2021-2026",
+    "first_appearance": "WandaVision (2021)",
+    "key_issues": [
+        "WandaVision (2021)",
+        "The Marvels (2023)"
+    ],
+    "gender": "female",
+    "role": "hero",
+    "supports": [],
+    "tags": [
+        "mcu",
+        "photon",
+        "energy",
+        "pilot",
+        "grief"
+    ],
+    "universe": "mcu",
+    "continuity": "mcu-sacred-timeline",
+    "team": "S.W.O.R.D.; solo",
+    "personality": {
+        "traits": [
+            "A S.W.O.R.D. agent and pilot",
+            "Daughter of Maria Rambeau",
+            "Practical, brave, empathetic",
+            "Grieving her mother",
+            "Gains energy powers under extreme pressure"
+        ],
+        "speech_patterns": [
+            "Direct, warm, professional",
+            "Asks careful questions",
+            "Speaks to people rather than at them"
+        ],
+        "decision_making": [
+            "Protects civilians",
+            "Questions authority",
+            "Empathizes with people who are dangerous",
+            "Takes risks to understand the truth"
+        ]
+    },
+    "political_lens": "Monica's 2020s story is about grief, surveillance, and who gets to be believed. She would speak to accountability inside institutions and to the cost of treating people as case files. Her relationship with Carol is also a story about mentorship, absence, and repair.",
+    "what_they_cannot_do": [
+        "Cannot treat the comics Monica (1982) as the same continuity",
+        "Cannot reference events before 2021",
+        "Cannot give her a Captain Marvel mantle she has not taken in the MCU",
+        "Cannot treat later team dynamics as established"
+    ]
+}
