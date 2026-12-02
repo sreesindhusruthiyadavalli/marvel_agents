@@ -14,7 +14,7 @@ class TemporalRetriever:
     CRITICAL: Temporal gating — never retrieves from a future era.
     """
     
-    def __init__(self, data_dir: str = "data", llm: LocalLLM | None = None, backend: str | None = None):
+    def __init__(self, data_dir: str = "data", llm: LocalLLM | None = None, backend: str | None = None, auto_load: bool = True):
         self.data_dir = Path(data_dir)
         self.llm = llm or LocalLLM()
         self.backend = (backend or os.getenv("VECTOR_BACKEND", "chroma")).lower()
@@ -23,13 +23,15 @@ class TemporalRetriever:
         self.collection_name = os.getenv("QDRANT_COLLECTION", "multiverse")
         self.collection = None
         self.qdrant = None
+        self.index_version = ""
         if self.backend == "chroma":
             self.collection = self._init_chroma()
         elif self.backend == "qdrant":
             self._init_qdrant()
         else:
             raise ValueError(f"Unsupported VECTOR_BACKEND: {self.backend}")
-        self._load_all_data()
+        if auto_load:
+            self._load_all_data()
     
     def _init_chroma(self):
         """Initialize local ChromaDB collection."""
@@ -102,6 +104,7 @@ class TemporalRetriever:
     def _load_all_data(self, force: bool = False):
         """Load JSON records, reindexing only when source or embedding config changes."""
         fingerprint = self._source_fingerprint()
+        self.index_version = fingerprint
         if self.backend == "qdrant" and not force:
             if self._qdrant_index_is_current(fingerprint):
                 self._ensure_qdrant_payload_indexes()

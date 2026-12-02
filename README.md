@@ -19,8 +19,17 @@ python main.py
 Run the Streamlit UI:
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
+
+## What this is not
+
+- Not a complete Marvel encyclopedia. The corpus is deliberately small and curated.
+- Not an official Marvel or Disney product.
+- Not a source of canon for new releases, rumors, or material outside the indexed records.
+- Not a replacement for reading the comics or watching the films; it is a research and exploration demo.
+
+When the corpus cannot support an answer, the app is designed to say so rather than fill the gap from model memory.
 
 ## What is in the corpus
 
@@ -39,6 +48,8 @@ Character records now carry:
 - `gender`: `female`, `male`, or `mixed` for team records
 - `supports`: the heroes a supporting character works with
 - `tags`: retrieval-friendly descriptors
+
+Current coverage: **43 character records**, including **20 female hero records** and **14 supporting roles**, plus 7 era files, 9 arcs, and 14 comic-to-social-issue links.
 
 The expansion adds female heroes across the 1960s-2020s and supporting characters who made male heroes' visible work possible:
 
@@ -71,34 +82,68 @@ Validate the corpus before indexing or deploying:
 python scripts/validate_corpus.py
 ```
 
-The validator checks required fields, era formats, duplicate records, and prints coverage counts. It has no model or database dependency, so it can run in CI. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the validator, a model-free routing/profile check, and `py_compile` on every push and pull request.
+The validator checks required fields, era formats, duplicate records, and prints coverage counts. It has no model or database dependency, so it can run in CI. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the validator, model-free routing/profile and runtime checks, launch-set validation, and `py_compile` on every push and pull request.
 
 Run the model-free checks locally with:
 
 ```bash
 python scripts/check_routing.py
+python scripts/check_runtime.py
 ```
+
+### Launch set
+
+`extraction/evals/launch_set.json` contains the 20-question MVP launch set: supported comics, MCU, female-hero, and supporting-character questions, plus in-scope-but-unsupported and out-of-scope cases. Validate it in CI or run it against a live model:
+
+```bash
+python scripts/run_launch_set.py --dry-run
+python scripts/run_launch_set.py --output extraction/evals/reports/launch.json
+```
+
+Run it against the hosted configuration by setting the same environment variables used by the app:
+
+```bash
+LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant python scripts/run_launch_set.py
+```
+
+Use `--limit N`, `--ids launch-015 launch-016`, or `--timeout SECONDS` to run a subset or bound slow provider calls.
+
+Each case records expected status, whether citations are required, quality criteria, and a review slot for a human sign-off.
+
+## Launch hardening
+
+The app applies guardrails around every model-backed request:
+
+- **Per-session and daily limits:** `QUERY_LIMIT_PER_SESSION` (default `20`) and `DAILY_QUERY_LIMIT` (default `200`).
+- **Answer cache:** repeated questions are served from an in-memory TTL cache (`CACHE_TTL_SECONDS`, `CACHE_MAX_ENTRIES`) keyed by mode, question, filters, and corpus fingerprint.
+- **Timeouts and fallbacks:** `QUERY_TIMEOUT_SECONDS` and `LLM_TIMEOUT_SECONDS` bound model calls; failures show a friendly message and leave the mind map usable.
+- **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback.
+- **Observability:** each request logs mode, status, cache hit, evidence count, latency, and applied filters. Questions and answers are not logged.
+- **Coverage guard:** a question that names a specific year must be covered by a character or arc record; otherwise the app returns `not_covered` instead of borrowing a nearby era.
+- **Prebuilt index:** `python scripts/build_index.py` builds or refreshes the vector index ahead of a deployment; use `--force` to rebuild.
+
+All of these settings can also be provided as Streamlit secrets.
 
 ## Hosted deployment
 
 The Streamlit UI can use hosted Gemini inference and embeddings with Qdrant Cloud vector storage. The CLI remains local and continues to use Ollama and ChromaDB.
 
 1. Create a Gemini API key and a Qdrant Cloud cluster, then copy the Qdrant cluster URL and API key.
-2. In Streamlit Community Cloud, deploy this repository with `app.py` as the entry point.
+2. In Streamlit Community Cloud, deploy this repository with `app.py` as the entry point. `runtime.txt` pins Python 3.11 to match CI.
 3. In the app's **Settings → Secrets**, add the values shown in [`.streamlit/secrets.example.toml`](.streamlit/secrets.example.toml), replacing the example credentials. Never commit the real `secrets.toml`.
-4. The first hosted app start builds the vector index in Qdrant from `data/`. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. Use **Rebuild Index** after changing the corpus or to rebuild it manually.
+4. The first hosted app start builds the vector index in Qdrant from `data/`. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. Use **Rebuild Index** after changing the corpus, or run `python scripts/build_index.py --force` during deployment to build it before the first visitor.
 
 The Qdrant collection and Gemini embedding model must use matching vector dimensions. This configuration uses 768 dimensions. If you change the embedding model or dimensions, the index fingerprint changes and the app rebuilds the collection. The rebuild replaces the collection's current contents.
 
 For local development with hosted providers, copy the example file to `.streamlit/secrets.toml` and fill in real credentials. The local CLI and default configuration remain Ollama + ChromaDB; use environment variables to select other providers outside Streamlit:
 
 ```bash
-LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant streamlit run app.py
+LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant python -m streamlit run app.py
 ```
 
 ## MVP path
 
-See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metrics, and risks. The short version:
+See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metrics, and risks. For a walkthrough of the shipped flows, use [DEMO.md](DEMO.md). The short version:
 
 1. Keep the grounded Q&A path as the core product; make "not covered" a first-class answer.
 2. Ship a deployed demo with server-side secrets, caching, rate limits, and a disclaimer.

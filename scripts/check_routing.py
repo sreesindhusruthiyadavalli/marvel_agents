@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from core.agents import EvidenceAgent
 from core.retriever import TemporalRetriever
 from core.router import Router
 
@@ -76,8 +77,26 @@ def check_profile_lookup() -> list[str]:
     return failures
 
 
+def check_filter_inference() -> list[str]:
+    checks = [
+        ("What is Pepper Potts' role in the MCU?", None, None, {"universe": "mcu", "continuity": None}),
+        ("Who is Storm in Marvel comics?", None, None, {"universe": "comics", "continuity": None}),
+        ("Who is Storm on Earth-616?", None, None, {"universe": None, "continuity": "earth-616"}),
+        ("Who is Storm?", "mcu", None, {"universe": "mcu", "continuity": None}),
+        ("Who is Storm?", None, "Earth-616", {"universe": None, "continuity": "earth-616"}),
+    ]
+    failures = []
+    for question, universe, continuity, expected in checks:
+        actual = EvidenceAgent.infer_filters(question, universe, continuity)
+        if actual != expected:
+            failures.append(
+                f"filter inference {question!r}: got {actual!r}; expected {expected!r}"
+            )
+    return failures
+
+
 def main() -> int:
-    failures = check_routes() + check_profile_lookup()
+    failures = check_routes() + check_profile_lookup() + check_filter_inference()
     if failures:
         print("Routing checks failed:\n")
         for failure in failures:
@@ -86,6 +105,7 @@ def main() -> int:
     print("Routing checks passed.")
     print("  - routing cases: all expected era/character fields match")
     print("  - profile lookup: all era/alias mappings resolve")
+    print("  - evidence filters: universe/continuity inference and overrides match")
     return 0
 
 

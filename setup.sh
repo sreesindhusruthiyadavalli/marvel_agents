@@ -34,8 +34,10 @@ echo ""
 echo "✅ Setup complete!"
 echo ""
 echo "Run the CLI:  python main.py"
-echo "Run the UI:   streamlit run app.py"
+echo "Run the UI:   python -m streamlit run app.py"
 echo "Run evals:    python extraction/evals/run_evals.py --suite all --judge rubric"
 echo "Validate:     python scripts/validate_corpus.py"
+echo "Launch set:   python scripts/run_launch_set.py --dry-run"
+echo "Build index:  python scripts/build_index.py"
 
 chmod +x setup.sh   

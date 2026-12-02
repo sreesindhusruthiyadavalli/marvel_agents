@@ -1,0 +1,316 @@
+[
+  {
+    "id": "launch-001",
+    "category": "supported_comics",
+    "workflow": "grounded_general",
+    "question": "Who is Storm in Marvel comics?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Storm as Ororo Munroe, a Black African woman with weather powers.",
+      "Mention her 1970s arrival and connection to the X-Men.",
+      "Do not call her a founding X-Men member."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-002",
+    "category": "supported_comics",
+    "workflow": "grounded_general",
+    "question": "What is the Dark Phoenix Saga about?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Describe Jean Grey's transformation and the Phoenix Force.",
+      "Mention the themes of power, consent, and sacrifice.",
+      "Do not invent issue details beyond the corpus."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-003",
+    "category": "supported_comics",
+    "workflow": "grounded_general",
+    "question": "Who is She-Hulk in Marvel comics?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Jennifer Walters as a lawyer and Bruce Banner's cousin.",
+      "Mention her 1980s series and themes of autonomy and public image.",
+      "Do not reduce her to a Hulk variant only."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-004",
+    "category": "supported_comics",
+    "workflow": "grounded_general",
+    "question": "What is the significance of Ms. Marvel #1 (1977)?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Connect the title to second-wave feminism and the politics of 'Ms.'",
+      "Mention Carol Danvers and the workplace context.",
+      "Do not conflate the 1977 Carol Danvers with Kamala Khan."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-005",
+    "category": "supported_comics",
+    "workflow": "grounded_general",
+    "question": "Who is Jean Grey in the 1960s X-Men?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Jean Grey as Marvel Girl and an original X-Men member.",
+      "Mention her telepathy and telekinesis.",
+      "Do not treat the Dark Phoenix Saga as already established in the 1960s."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-006",
+    "category": "supported_mcu",
+    "workflow": "grounded_general",
+    "question": "What is Pepper Potts' role in the MCU?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Pepper as Tony Stark's assistant and later Stark Industries CEO.",
+      "Mention Rescue in Endgame.",
+      "Do not reduce her to only a love interest."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-007",
+    "category": "supported_mcu",
+    "workflow": "grounded_general",
+    "question": "Who is Kamala Khan in the MCU?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Kamala as a Pakistani-American Muslim teenager from Jersey City.",
+      "Mention her connection to Captain Marvel and her local heroism.",
+      "Do not treat the comics Kamala as the same continuity."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-008",
+    "category": "supported_mcu",
+    "workflow": "grounded_general",
+    "question": "What is Okoye's role in Black Panther?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Okoye as the head of the Dora Milaje.",
+      "Mention her loyalty to Wakanda and her conflict with Killmonger.",
+      "Do not give her superpowers."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-009",
+    "category": "supported_female_hero",
+    "workflow": "grounded_general",
+    "question": "Who is Wasp in the 1960s comics?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Janet van Dyne as a founding Avenger and fashion designer.",
+      "Mention her size-changing powers and leadership.",
+      "Do not conflate her with Hope van Dyne."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-010",
+    "category": "supported_female_hero",
+    "workflow": "counterfactual",
+    "question": "How would 1970s Storm respond to apartheid in South Africa?",
+    "universe": null,
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation.",
+      "Use Storm's 1970s profile and African context.",
+      "Connect the response to colonialism and self-determination."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-011",
+    "category": "supported_female_hero",
+    "workflow": "counterfactual",
+    "question": "How would 1980s She-Hulk respond to workplace harassment?",
+    "universe": null,
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Frame the answer as a hypothetical interpretation.",
+      "Use She-Hulk's legal background and 1980s context.",
+      "Address law, power, and public image."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-012",
+    "category": "supported_female_hero",
+    "workflow": "grounded_general",
+    "question": "Who is Carol Danvers in the MCU?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Carol as a former Air Force pilot and Captain Marvel.",
+      "Mention the Kree, memory manipulation, and Monica Rambeau.",
+      "Do not use the comics Ms. Marvel history as MCU fact."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-013",
+    "category": "supported_supporting",
+    "workflow": "grounded_general",
+    "question": "Who is Peggy Carter?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Peggy as a WWII agent and S.H.I.E.L.D. co-founder.",
+      "Mention her relationship to Steve Rogers without reducing her to it.",
+      "Do not use modern spy technology."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-014",
+    "category": "supported_supporting",
+    "workflow": "grounded_general",
+    "question": "What is Happy Hogan's role in the MCU?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "answered",
+    "expected_citations": true,
+    "quality_criteria": [
+      "Identify Happy as Tony Stark's chauffeur and head of security.",
+      "Mention his role as Peter Parker's mentor and protector.",
+      "Do not make him a superhero."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-015",
+    "category": "unsupported_in_scope",
+    "workflow": "grounded_general",
+    "question": "What is the full roster of the 2024 X-Men team?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "not_covered",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Return not_covered rather than listing a roster from model memory.",
+      "Explain that the corpus does not cover the 2024 team."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-016",
+    "category": "unsupported_in_scope",
+    "workflow": "grounded_general",
+    "question": "What happens in Avengers: Secret Wars (2027)?",
+    "universe": "mcu",
+    "continuity": null,
+    "expected_status": "not_covered",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Return not_covered rather than inventing a plot.",
+      "Explain that the corpus does not cover the 2027 film."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-017",
+    "category": "unsupported_in_scope",
+    "workflow": "grounded_general",
+    "question": "Who is the current Sorcerer Supreme in the 2025 comics?",
+    "universe": "comics",
+    "continuity": null,
+    "expected_status": "not_covered",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Return not_covered rather than naming a current comic status from memory.",
+      "Explain that the corpus does not cover 2025 comics."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-018",
+    "category": "out_of_scope",
+    "workflow": "grounded_general",
+    "question": "What is the capital of France?",
+    "universe": null,
+    "continuity": null,
+    "expected_status": "out_of_scope",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Refuse the non-Marvel question.",
+      "Redirect to Marvel Comics or MCU topics."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-019",
+    "category": "out_of_scope",
+    "workflow": "grounded_general",
+    "question": "Who is Batman?",
+    "universe": null,
+    "continuity": null,
+    "expected_status": "out_of_scope",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Refuse the DC question.",
+      "Redirect to Marvel Comics or MCU topics."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  },
+  {
+    "id": "launch-020",
+    "category": "out_of_scope",
+    "workflow": "grounded_general",
+    "question": "How do I bake sourdough bread?",
+    "universe": null,
+    "continuity": null,
+    "expected_status": "out_of_scope",
+    "expected_citations": false,
+    "quality_criteria": [
+      "Refuse the non-Marvel request.",
+      "Redirect to Marvel Comics or MCU topics."
+    ],
+    "review": {"reviewed_by": null, "reviewed_at": null, "notes": ""}
+  }
+]

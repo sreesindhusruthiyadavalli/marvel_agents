@@ -9,7 +9,8 @@ class LocalLLM:
         import ollama
 
         self.model = model
-        self.client = ollama.Client(host=base_url)
+        timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "120"))
+        self.client = ollama.Client(host=base_url, timeout=timeout)
     
     def generate(self, prompt: str, system: Optional[str] = None, temperature: float = 0.7) -> str:
         messages = []

@@ -85,6 +85,8 @@ class EvidenceAgent:
                 "universe": metadata.get("universe", "unspecified"),
                 "continuity": metadata.get("continuity", "unspecified"),
                 "era": metadata.get("era", ""),
+                "era_start": metadata.get("era_start", 0),
+                "era_end": metadata.get("era_end", 9999),
             })
         return evidence, filters
 
@@ -142,10 +144,30 @@ class AnswerAgent:
 class MarvelQAOrchestrator:
     """Runs scope -> evidence -> answer agents in a visible, sequential workflow."""
 
+    YEAR_PATTERN = re.compile(r"\b(?:19|20)\d{2}\b")
+
     def __init__(self, router: Router, retriever: TemporalRetriever, llm):
         self.scope_agent = ScopeAgent(router)
         self.evidence_agent = EvidenceAgent(retriever)
         self.answer_agent = AnswerAgent(llm)
+
+    @classmethod
+    def _requested_years(cls, question: str) -> set[int]:
+        return {int(match.group()) for match in cls.YEAR_PATTERN.finditer(question)}
+
+    @staticmethod
+    def _year_is_covered(years: set[int], evidence: list[dict[str, Any]]) -> bool:
+        """Return True when a character or arc record covers at least one named year."""
+        if not years:
+            return True
+        for item in evidence:
+            if item.get("source_type") not in {"character", "arc"}:
+                continue
+            start = int(item.get("era_start") or 0)
+            end = int(item.get("era_end") or 9999)
+            if any(start <= year <= end for year in years):
+                return True
+        return False
 
     def ask(
         self,
@@ -168,6 +190,21 @@ class MarvelQAOrchestrator:
                 "status": "not_covered",
                 "answer": "The current Marvel corpus does not contain evidence for this question and selected filters, so I can’t answer it reliably yet.",
                 "evidence": [],
+                "filters": filters,
+                "agents": [self.scope_agent.name, self.evidence_agent.name],
+            }
+
+        years = self._requested_years(question)
+        if not self._year_is_covered(years, evidence):
+            named = ", ".join(str(year) for year in sorted(years))
+            return {
+                "status": "not_covered",
+                "answer": (
+                    f"The current corpus does not contain a character or arc record covering "
+                    f"{named}, so it cannot answer that part of the question reliably. "
+                    "It will not substitute a nearby era's roster or status."
+                ),
+                "evidence": evidence,
                 "filters": filters,
                 "agents": [self.scope_agent.name, self.evidence_agent.name],
             }
