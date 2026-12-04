@@ -1,12 +1,21 @@
-"""Temporal RAG with ChromaDB. Key feature: era filtering."""
+"""Temporal RAG with ChromaDB or Qdrant. Key feature: era filtering."""
 from __future__ import annotations
 
 import json
 import hashlib
+import logging
 import os
 import uuid
 from pathlib import Path
+
 from core.llm import LocalLLM
+
+LOGGER = logging.getLogger(__name__)
+
+# Bump this when stored payloads or embedding semantics change. A mismatch
+# forces a full rebuild instead of reusing vectors from an older index.
+INDEX_FORMAT_VERSION = "multiverse-index-v5"
+
 
 class TemporalRetriever:
     """
@@ -52,25 +61,34 @@ class TemporalRetriever:
             raise ValueError("QDRANT_URL and QDRANT_API_KEY are required for Qdrant")
         self.qdrant = QdrantClient(url=url, api_key=api_key)
 
-    def _qdrant_index_is_current(self, fingerprint: str) -> bool:
-        if not self.qdrant.collection_exists(self.collection_name):
-            return False
-        if not self.qdrant.count(collection_name=self.collection_name, exact=True).count:
-            return False
-        points, _ = self.qdrant.scroll(
-            collection_name=self.collection_name,
-            limit=1,
-            with_payload=["index_fingerprint"],
-            with_vectors=False,
+    def _embedding_fingerprint(self) -> str:
+        """Identify the embedding configuration stored with each point."""
+        digest = hashlib.sha256()
+        digest.update(INDEX_FORMAT_VERSION.encode("utf-8"))
+        digest.update(type(self.llm).__name__.encode("utf-8"))
+        digest.update(
+            getattr(self.llm, "embedding_model", "nomic-embed-text").encode("utf-8")
         )
-        payload = points[0].payload or {} if points else {}
-        return payload.get("index_fingerprint") == fingerprint
+        digest.update(
+            str(getattr(self.llm, "embedding_dimensions", "default")).encode("utf-8")
+        )
+        return digest.hexdigest()
 
-    def _ensure_qdrant_payload_indexes(self):
+    def _doc_hash(self, text: str, metadata: dict) -> str:
+        """Hash the content and metadata that make up one indexed record."""
+        digest = hashlib.sha256()
+        digest.update(text.encode("utf-8"))
+        digest.update(
+            json.dumps(metadata, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        )
+        return digest.hexdigest()
+
+    def _ensure_qdrant_payload_indexes(self, collection_name: str | None = None):
         """Create the indexes required for Qdrant's temporal metadata filters."""
         from qdrant_client import models
 
-        schema = self.qdrant.get_collection(self.collection_name).payload_schema or {}
+        name = collection_name or self.collection_name
+        schema = self.qdrant.get_collection(name).payload_schema or {}
         fields = {
             "type": models.PayloadSchemaType.KEYWORD,
             "era_start": models.PayloadSchemaType.INTEGER,
@@ -84,50 +102,26 @@ class TemporalRetriever:
         for field_name, field_schema in fields.items():
             if field_name not in schema:
                 self.qdrant.create_payload_index(
-                    collection_name=self.collection_name,
+                    collection_name=name,
                     field_name=field_name,
                     field_schema=field_schema,
                     wait=True,
                 )
-    
+
     def _source_fingerprint(self) -> str:
         digest = hashlib.sha256()
-        digest.update(b"multiverse-index-v4")
-        digest.update(type(self.llm).__name__.encode("utf-8"))
-        digest.update(getattr(self.llm, "embedding_model", "nomic-embed-text").encode("utf-8"))
-        digest.update(str(getattr(self.llm, "embedding_dimensions", "default")).encode("utf-8"))
+        digest.update(self._embedding_fingerprint().encode("utf-8"))
         for path in sorted(self.data_dir.rglob("*.json")):
             digest.update(path.relative_to(self.data_dir).as_posix().encode("utf-8"))
             digest.update(path.read_bytes())
         return digest.hexdigest()
 
-    def _load_all_data(self, force: bool = False):
-        """Load JSON records, reindexing only when source or embedding config changes."""
-        fingerprint = self._source_fingerprint()
-        self.index_version = fingerprint
-        if self.backend == "qdrant" and not force:
-            if self._qdrant_index_is_current(fingerprint):
-                self._ensure_qdrant_payload_indexes()
-                return
-        elif self.backend == "chroma" and not force and self.manifest_path.exists() and self.collection.count():
-            try:
-                manifest = json.loads(self.manifest_path.read_text())
-            except (OSError, json.JSONDecodeError):
-                manifest = {}
-            if manifest.get("fingerprint") == fingerprint:
-                return
-
-        # Clear and reindex only on first build, changed sources, or explicit rebuild.
-        # ChromaDB requires explicit IDs or a filter for delete().
-        if self.backend == "chroma":
-            existing_ids = self.collection.get(include=[])["ids"]
-            if existing_ids:
-                self.collection.delete(ids=existing_ids)
-        
+    def _build_documents(self) -> tuple[list[str], list[str], list[dict], list[str]]:
+        """Return the record ids, texts, metadata, and content hashes for the corpus."""
         docs = []
         metadatas = []
         ids = []
-        
+
         # Corpus records without explicit continuity metadata are labeled
         # comics/unspecified: their files describe comic eras and issues, but
         # do not establish a more precise continuity.
@@ -170,7 +164,7 @@ class TemporalRetriever:
             docs.append(text)
             metadatas.append(metadata_for("character", data, f))
             ids.append(f"char_{f.stem}")
-        
+
         # Load eras
         for f in self.data_dir.glob("eras/*.json"):
             data = json.loads(f.read_text())
@@ -178,7 +172,7 @@ class TemporalRetriever:
             docs.append(text)
             metadatas.append(metadata_for("era", data, f))
             ids.append(f"era_{f.stem}")
-        
+
         # Load arcs
         for f in self.data_dir.glob("arcs/*.json"):
             data = json.loads(f.read_text())
@@ -186,7 +180,7 @@ class TemporalRetriever:
             docs.append(text)
             metadatas.append(metadata_for("arc", data, f))
             ids.append(f"arc_{f.stem}")
-        
+
         # Load links
         links = json.loads((self.data_dir / "links.json").read_text())
         links_path = self.data_dir / "links.json"
@@ -199,55 +193,281 @@ class TemporalRetriever:
             docs.append(text)
             metadatas.append(metadata_for("link", link, links_path))
             ids.append(f"link_{i}")
-        
-        # Embed and persist the corpus. The remote fingerprint avoids re-embedding
-        # unchanged content after Streamlit restarts on an ephemeral filesystem.
-        if docs:
-            try:
-                embeddings = self.llm.embed_many(docs, task_type="RETRIEVAL_DOCUMENT")
-            except TypeError:
-                embeddings = self.llm.embed_many(docs)
-            if self.backend == "chroma":
-                self.collection.add(
-                    documents=docs, embeddings=embeddings,
-                    metadatas=metadatas, ids=ids,
-                )
-                self.manifest_path.parent.mkdir(parents=True, exist_ok=True)
-                self.manifest_path.write_text(json.dumps({
-                    "fingerprint": fingerprint,
-                    "document_count": len(docs),
-                }, indent=2) + "\n")
-            else:
-                from qdrant_client import models
 
-                if self.qdrant.collection_exists(self.collection_name):
-                    self.qdrant.delete_collection(self.collection_name)
-                self.qdrant.create_collection(
-                    collection_name=self.collection_name,
-                    vectors_config=models.VectorParams(
-                        size=len(embeddings[0]), distance=models.Distance.COSINE
+        hashes = [
+            self._doc_hash(document, metadata)
+            for document, metadata in zip(docs, metadatas)
+        ]
+        return ids, docs, metadatas, hashes
+
+    def _load_all_data(self, force: bool = False):
+        """Load JSON records, reindexing only when source or embedding config changes."""
+        fingerprint = self._source_fingerprint()
+        self.index_version = fingerprint
+
+        if self.backend == "qdrant":
+            self._sync_qdrant(force=force)
+            return
+
+        if not force and self.manifest_path.exists() and self.collection.count():
+            try:
+                manifest = json.loads(self.manifest_path.read_text())
+            except (OSError, json.JSONDecodeError):
+                manifest = {}
+            if manifest.get("fingerprint") == fingerprint:
+                return
+
+        ids, docs, metadatas, _ = self._build_documents()
+        # ChromaDB requires explicit IDs or a filter for delete().
+        existing_ids = self.collection.get(include=[])["ids"]
+        if existing_ids:
+            self.collection.delete(ids=existing_ids)
+
+        if docs:
+            embeddings = self._embed_documents(docs)
+            self.collection.add(
+                documents=docs, embeddings=embeddings,
+                metadatas=metadatas, ids=ids,
+            )
+            self.manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            self.manifest_path.write_text(json.dumps({
+                "fingerprint": fingerprint,
+                "document_count": len(docs),
+            }, indent=2) + "\n")
+
+    def _embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """Embed documents in batches, preserving the query/document task split."""
+        if not texts:
+            return []
+        embeddings: list[list[float]] = []
+        for start in range(0, len(texts), 100):
+            batch = texts[start : start + 100]
+            try:
+                embeddings.extend(
+                    self.llm.embed_many(batch, task_type="RETRIEVAL_DOCUMENT")
+                )
+            except TypeError:
+                embeddings.extend(self.llm.embed_many(batch))
+        return embeddings
+
+    def _scroll_qdrant(self) -> dict[str, dict]:
+        """Read existing point ids, content hashes, and vectors for reuse."""
+        existing: dict[str, dict] = {}
+        offset = None
+        while True:
+            points, offset = self.qdrant.scroll(
+                collection_name=self.collection_name,
+                limit=256,
+                offset=offset,
+                with_payload=["doc_hash", "embedding_fingerprint"],
+                with_vectors=True,
+            )
+            for point in points:
+                payload = point.payload or {}
+                vector = point.vector
+                if isinstance(vector, dict):
+                    vector = next(iter(vector.values()), None)
+                if vector is None:
+                    continue
+                existing[str(point.id)] = {
+                    "vector": list(vector),
+                    "doc_hash": payload.get("doc_hash"),
+                    "embedding_fingerprint": payload.get("embedding_fingerprint"),
+                }
+            if offset is None:
+                break
+        return existing
+
+    def _sync_qdrant(self, force: bool = False) -> None:
+        """Build a staging collection, verify it, then swap it into place.
+
+        Unchanged documents reuse their existing vectors, so only new or edited
+        records are embedded. A changed embedding configuration (or ``force``)
+        re-embeds everything. The live collection is never modified in place.
+        """
+        from qdrant_client import models
+
+        ids, docs, metadatas, hashes = self._build_documents()
+        if not ids:
+            return
+
+        embedding_fingerprint = self._embedding_fingerprint()
+        index_fingerprint = self._source_fingerprint()
+
+        existing: dict[str, dict] = {}
+        if self.qdrant.collection_exists(self.collection_name):
+            existing = self._scroll_qdrant()
+
+        # Reuse vectors only when every stored point came from the current
+        # embedding configuration and this is not an explicit full rebuild.
+        can_reuse = bool(existing) and not force and all(
+            point["embedding_fingerprint"] == embedding_fingerprint
+            for point in existing.values()
+        )
+
+        expected_ids = {
+            str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id)) for doc_id in ids
+        }
+        vectors: dict[str, list[float]] = {}
+        to_embed: list[tuple[str, str]] = []
+
+        for doc_id, text, metadata, doc_hash in zip(ids, docs, metadatas, hashes):
+            point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id))
+            cached = existing.get(point_id)
+            if can_reuse and cached and cached["doc_hash"] == doc_hash:
+                vectors[point_id] = cached["vector"]
+            else:
+                to_embed.append((point_id, text))
+
+        if (
+            not to_embed
+            and can_reuse
+            and set(vectors) == expected_ids == set(existing)
+        ):
+            self._ensure_qdrant_payload_indexes()
+            LOGGER.info("Qdrant index is current (%d documents)", len(vectors))
+            return
+
+        new_vectors = self._embed_documents([text for _, text in to_embed])
+        for (point_id, _), vector in zip(to_embed, new_vectors):
+            vectors[point_id] = vector
+
+        points = []
+        for doc_id, text, metadata, doc_hash in zip(ids, docs, metadatas, hashes):
+            point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id))
+            points.append(
+                models.PointStruct(
+                    id=point_id,
+                    vector=vectors[point_id],
+                    payload={
+                        **metadata,
+                        "text": text,
+                        "doc_hash": doc_hash,
+                        "embedding_fingerprint": embedding_fingerprint,
+                        "index_format": INDEX_FORMAT_VERSION,
+                        "index_fingerprint": index_fingerprint,
+                    },
+                )
+            )
+
+        staging = f"{self.collection_name}__staging_{uuid.uuid4().hex[:12]}"
+        LOGGER.info(
+            "Building Qdrant staging collection %s (%d reused, %d embedded)",
+            staging,
+            len(points) - len(to_embed),
+            len(to_embed),
+        )
+        try:
+            self.qdrant.create_collection(
+                collection_name=staging,
+                vectors_config=models.VectorParams(
+                    size=len(points[0].vector), distance=models.Distance.COSINE
+                ),
+            )
+            self._ensure_qdrant_payload_indexes(staging)
+            self.qdrant.upload_points(
+                collection_name=staging,
+                points=points,
+                batch_size=64,
+                wait=True,
+            )
+            uploaded = self.qdrant.count(
+                collection_name=staging, exact=True
+            ).count
+            if uploaded != len(points):
+                raise RuntimeError(
+                    f"Staging collection {staging} has {uploaded} points, "
+                    f"expected {len(points)}"
+                )
+            previous = self._activate_qdrant_collection(staging)
+        except Exception:
+            self._discard_staging_collection(staging)
+            raise
+
+        if previous and previous != staging:
+            try:
+                if self.qdrant.collection_exists(previous):
+                    self.qdrant.delete_collection(previous)
+                    LOGGER.info("Deleted previous Qdrant collection %s", previous)
+            except Exception:
+                LOGGER.warning(
+                    "Could not delete previous Qdrant collection %s; it can be "
+                    "removed manually",
+                    previous,
+                    exc_info=True,
+                )
+
+        LOGGER.info("Qdrant index ready (%d documents)", len(points))
+
+    def _activate_qdrant_collection(self, staging: str) -> str | None:
+        """Point the configured name at staging and return the previous name."""
+        from qdrant_client import models
+
+        aliases = {
+            alias.alias_name: alias.collection_name
+            for alias in self.qdrant.get_aliases().aliases
+        }
+        previous = aliases.get(self.collection_name)
+
+        if previous:
+            # One atomic request switches the alias from the old collection.
+            self.qdrant.update_collection_aliases(
+                change_aliases_operations=[
+                    models.DeleteAliasOperation(
+                        delete_alias=models.DeleteAlias(
+                            alias_name=self.collection_name
+                        )
                     ),
-                )
-                self._ensure_qdrant_payload_indexes()
-                points = [
-                    models.PointStruct(
-                        id=str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id)),
-                        vector=embedding,
-                        payload={
-                            **metadata,
-                            "text": document,
-                            "index_fingerprint": fingerprint,
-                        },
-                    )
-                    for doc_id, document, metadata, embedding in zip(
-                        ids, docs, metadatas, embeddings
-                    )
+                    models.CreateAliasOperation(
+                        create_alias=models.CreateAlias(
+                            collection_name=staging,
+                            alias_name=self.collection_name,
+                        )
+                    ),
                 ]
-                self.qdrant.upload_points(
-                    collection_name=self.collection_name,
-                    points=points,
-                    batch_size=64,
+            )
+            return previous
+
+        if self.qdrant.collection_exists(self.collection_name):
+            # One-time migration from a concrete collection to an alias. The
+            # staging collection already holds a complete copy, so a failure
+            # here leaves the data intact for a retry.
+            self.qdrant.delete_collection(self.collection_name)
+
+        self.qdrant.update_collection_aliases(
+            change_aliases_operations=[
+                models.CreateAliasOperation(
+                    create_alias=models.CreateAlias(
+                        collection_name=staging,
+                        alias_name=self.collection_name,
+                    )
                 )
+            ]
+        )
+        return None
+
+    def _discard_staging_collection(self, staging: str) -> None:
+        """Remove a failed staging collection without risking the live data."""
+        try:
+            aliases = {
+                alias.alias_name: alias.collection_name
+                for alias in self.qdrant.get_aliases().aliases
+            }
+            if aliases.get(self.collection_name) == staging:
+                return
+            if not self.qdrant.collection_exists(self.collection_name):
+                LOGGER.error(
+                    "Keeping staging collection %s because %s is missing",
+                    staging,
+                    self.collection_name,
+                )
+                return
+            if self.qdrant.collection_exists(staging):
+                self.qdrant.delete_collection(staging)
+        except Exception:
+            LOGGER.warning(
+                "Could not clean up staging collection %s", staging, exc_info=True
+            )
     
     def retrieve(self, query: str, era: str, top_k: int = 5) -> list[dict]:
         """

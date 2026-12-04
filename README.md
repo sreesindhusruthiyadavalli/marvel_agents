@@ -58,7 +58,7 @@ The expansion adds female heroes across the 1960s-2020s and supporting character
 - **Comics supporting:** Pepper Potts, Peggy Carter, Jane Foster, Mary Jane Watson, Gwen Stacy, Betty Ross
 - **MCU supporting:** Pepper Potts, Peggy Carter, Jane Foster, Darcy Lewis, MJ, Nakia, Happy Hogan, Wong
 
-After changing the JSON corpus, run `python scripts/build_index.py --force`, or let the **Rebuild vector index** GitHub Action refresh Qdrant on push.
+After changing the JSON corpus, run `python scripts/build_index.py`, or let the **Rebuild vector index** GitHub Action update Qdrant on push.
 
 ## Architecture
 
@@ -134,7 +134,7 @@ The app applies guardrails around every model-backed request:
 - **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback. Summarize the log with `python scripts/summarize_feedback.py` to see ratings by mode, top not-helpful questions, topic requests, and recent comments.
 - **Observability:** each request logs mode, status, cache hit, evidence count, latency, and applied filters. Questions and answers are not logged.
 - **Coverage guard:** a question that names a specific year must be covered by a character or arc record; otherwise the app returns `not_covered` instead of borrowing a nearby era.
-- **Prebuilt index:** `python scripts/build_index.py` builds or refreshes the vector index ahead of a deployment. It loads `.streamlit/secrets.toml` when present, so a local run targets the same Gemini/Qdrant configuration as the deployed app; explicit environment variables take precedence. Use `--force` to rebuild.
+- **Prebuilt index:** `python scripts/build_index.py` incrementally refreshes the vector index ahead of a deployment. It loads `.streamlit/secrets.toml` when present, so a local run targets the same Gemini/Qdrant configuration as the deployed app; explicit environment variables take precedence. Unchanged records reuse their vectors, and the new index is swapped in only after it is complete. Use `--force` (or `--full`) to re-embed everything.
 
 All of these settings can also be provided as Streamlit secrets.
 
@@ -145,19 +145,30 @@ The Streamlit UI can use hosted Gemini inference and embeddings with Qdrant Clou
 1. Create a Gemini API key and a Qdrant Cloud cluster, then copy the Qdrant cluster URL and API key.
 2. In Streamlit Community Cloud, deploy this repository with `app.py` as the entry point. `runtime.txt` pins Python 3.11 to match CI.
 3. In the app's **Settings → Secrets**, add the values shown in [`.streamlit/secrets.example.toml`](.streamlit/secrets.example.toml), replacing the example credentials. Never commit the real `secrets.toml`.
-4. The first hosted app start builds the vector index in Qdrant from `data/` if the collection is empty or stale. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. To rebuild ahead of users, run `python scripts/build_index.py --force` locally (it reads `.streamlit/secrets.toml`) or trigger the **Rebuild vector index** GitHub Action.
+4. The first hosted app start builds the vector index in Qdrant from `data/` if the collection is empty or stale. Later starts compare per-record hashes and the embedding configuration and reuse the existing index when it matches. To update ahead of users, run `python scripts/build_index.py` locally (it reads `.streamlit/secrets.toml`) or trigger the **Rebuild vector index** GitHub Action.
 
-The Qdrant collection and Gemini embedding model must use matching vector dimensions. This configuration uses 768 dimensions. If you change the embedding model or dimensions, the index fingerprint changes and the app rebuilds the collection. The rebuild replaces the collection's current contents.
+The Qdrant collection and Gemini embedding model must use matching vector dimensions. This configuration uses 768 dimensions. If you change the embedding model or dimensions, the index fingerprint changes and the app re-embeds the corpus. The rebuilt index is written to a new collection and swapped in only after verification, so the previous index stays available until the new one is ready.
+
+### How index updates work
+
+Qdrant updates are incremental and safe:
+
+- Each point stores a content hash and the embedding configuration that produced it.
+- `scripts/build_index.py` compares the corpus with the stored hashes. Unchanged records reuse their existing vectors; only new or edited records are embedded.
+- The result is written to a staging collection, verified, then swapped in through a Qdrant alias. The live collection is never modified in place.
+- A changed embedding model or dimensions (or `--force`) re-embeds every record, because old vectors are no longer comparable.
+- The first safe rebuild converts the configured collection name into an alias. Later rebuilds switch that alias atomically, so the app keeps serving the previous index until the new one is complete.
 
 ### Automatic index rebuilds
 
-[`.github/workflows/rebuild-index.yml`](.github/workflows/rebuild-index.yml) rebuilds the shared Qdrant collection when `data/**`, the retrieval/embedding code, or the build script changes on `main`. Pull requests do not touch the collection. Add these repository secrets under **Settings → Secrets and variables → Actions**:
+[`.github/workflows/rebuild-index.yml`](.github/workflows/rebuild-index.yml) updates the shared Qdrant collection when `data/**`, the retrieval/embedding code, or the build script changes on `main`. It runs incrementally by default; trigger it manually with **full** enabled to re-embed everything. Pull requests do not touch the collection. Add these repository secrets under **Settings → Secrets and variables → Actions**:
 
 - `GEMINI_API_KEY`
 - `QDRANT_URL`
 - `QDRANT_API_KEY`
+- `QDRANT_COLLECTION`
 
-Optionally set `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS`, and `QDRANT_COLLECTION`; the workflow defaults match `.streamlit/secrets.example.toml`. The action validates the corpus before rebuilding, so invalid JSON cannot wipe the live collection.
+`QDRANT_COLLECTION` must match the value in the Streamlit app secrets, otherwise the action updates a different collection. Optionally set `GEMINI_EMBEDDING_MODEL` and `GEMINI_EMBEDDING_DIMENSIONS`; their defaults match `.streamlit/secrets.example.toml`. The action validates the corpus before rebuilding, so invalid JSON cannot wipe the live collection.
 
 For local development with hosted providers, copy the example file to `.streamlit/secrets.toml` and fill in real credentials. The local CLI and default configuration remain Ollama + ChromaDB; use environment variables to select other providers outside Streamlit:
 

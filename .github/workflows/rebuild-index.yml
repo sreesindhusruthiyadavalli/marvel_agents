@@ -1,0 +1,81 @@
+name: Rebuild vector index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "core/retriever.py"
+      - "core/llm.py"
+      - "scripts/build_index.py"
+      - "requirements.txt"
+      - ".github/workflows/rebuild-index.yml"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Re-embed every document instead of reusing unchanged vectors"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vector-index-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate corpus
+        run: python scripts/validate_corpus.py
+
+      - name: Verify index secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+        run: |
+          missing=0
+          for name in GEMINI_API_KEY QDRANT_URL QDRANT_API_KEY QDRANT_COLLECTION; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret: $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Rebuild Qdrant index
+        env:
+          LLM_PROVIDER: gemini
+          VECTOR_BACKEND: qdrant
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_EMBEDDING_MODEL: ${{ secrets.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001' }}
+          GEMINI_EMBEDDING_DIMENSIONS: ${{ secrets.GEMINI_EMBEDDING_DIMENSIONS || '768' }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+          FULL_REBUILD: ${{ github.event.inputs.full || 'false' }}
+        run: |
+          if [ "$FULL_REBUILD" = "true" ]; then
+            python scripts/build_index.py --force
+          else
+            python scripts/build_index.py
+          fi

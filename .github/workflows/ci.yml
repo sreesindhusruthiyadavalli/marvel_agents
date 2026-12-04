@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate corpus JSON
+        run: python scripts/validate_corpus.py
+      - name: Check routing and profile aliases
+        run: python scripts/check_routing.py
+      - name: Check comparison workflow
+        run: python scripts/check_comparison.py
+      - name: Validate the comparison eval set
+        run: python scripts/run_comparison_set.py --dry-run
+      - name: Validate the 20-question launch set
+        run: python scripts/run_launch_set.py --dry-run
+      - name: Check runtime guardrails
+        run: python scripts/check_runtime.py
+      - name: Check feedback summary script
+        run: python scripts/summarize_feedback.py
+      - name: Compile Python sources
+        run: python -m py_compile app.py main.py core/*.py extraction/evals/*.py scripts/*.py

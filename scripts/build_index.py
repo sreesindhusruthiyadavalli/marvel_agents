@@ -3,6 +3,13 @@
 Use this before launching the app so the first visitor does not pay the
 embedding cost, and to populate a hosted Qdrant collection during deploys.
 
+Qdrant updates are incremental by default: unchanged records reuse their
+existing vectors and only new or edited records are embedded. The result is
+built in a staging collection and swapped in only after it is complete. An
+embedding-model or dimension change is detected automatically and re-embeds
+everything; use ``--force`` (or ``--full``) only to re-embed unchanged content
+on purpose.
+
 The script loads `.streamlit/secrets.toml` when present, so a local run uses
 the same Gemini + Qdrant configuration as the deployed app. Explicit
 environment variables always win, and CI can run without a secrets file.
@@ -71,8 +78,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--force",
+        "--full",
+        dest="force",
         action="store_true",
-        help="Reindex even when the stored fingerprint matches the corpus.",
+        help="Re-embed every document instead of reusing unchanged vectors.",
     )
     parser.add_argument(
         "--secrets",
@@ -119,6 +128,7 @@ def main() -> int:
         collection_name = retriever.collection_name
 
     print("Index ready.")
+    print(f"  requested: {'full rebuild' if args.force else 'incremental'}")
     print(f"  provider: {type(llm).__name__}")
     print(f"  backend: {retriever.backend}")
     print(f"  collection: {collection_name}")
