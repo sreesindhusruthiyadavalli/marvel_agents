@@ -158,6 +158,7 @@ Qdrant updates are incremental and safe:
 - The result is written to a staging collection, verified, then swapped in through a Qdrant alias. The live collection is never modified in place.
 - A changed embedding model or dimensions (or `--force`) re-embeds every record, because old vectors are no longer comparable.
 - The first safe rebuild converts the configured collection name into an alias. Later rebuilds switch that alias atomically, so the app keeps serving the previous index until the new one is complete.
+- If the swap fails, it retries three times. If it still fails, the verified staging collection is retained, and the next app start or build run promotes it without re-embedding anything.
 
 ### Automatic index rebuilds
 
@@ -169,6 +170,8 @@ Qdrant updates are incremental and safe:
 - `QDRANT_COLLECTION`
 
 `QDRANT_COLLECTION` must match the value in the Streamlit app secrets, otherwise the action updates a different collection. Optionally set `GEMINI_EMBEDDING_MODEL` and `GEMINI_EMBEDDING_DIMENSIONS`; their defaults match `.streamlit/secrets.example.toml`. The action validates the corpus before rebuilding, so invalid JSON cannot wipe the live collection.
+
+If any of the four secrets are missing, the workflow logs a warning and skips the rebuild instead of failing. Use the local build until the secrets are configured; the app also reconciles the index on its next start.
 
 For local development with hosted providers, copy the example file to `.streamlit/secrets.toml` and fill in real credentials. The local CLI and default configuration remain Ollama + ChromaDB; use environment variables to select other providers outside Streamlit:
 

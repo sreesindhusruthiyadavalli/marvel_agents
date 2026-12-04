@@ -33,35 +33,44 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Validate corpus
-        run: python scripts/validate_corpus.py
-
-      - name: Verify index secrets
+      - name: Check index secrets
+        id: index-secrets
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           QDRANT_URL: ${{ secrets.QDRANT_URL }}
           QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
           QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
         run: |
-          missing=0
+          missing=""
           for name in GEMINI_API_KEY QDRANT_URL QDRANT_API_KEY QDRANT_COLLECTION; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing repository secret: $name"
-              missing=1
+              missing="$missing $name"
             fi
           done
-          exit $missing
+          if [ -n "$missing" ]; then
+            echo "::warning::Skipping index rebuild; missing GitHub secrets:$missing. Run python scripts/build_index.py locally, or add the repository secrets."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.index-secrets.outputs.enabled == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.index-secrets.outputs.enabled == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Validate corpus
+        if: steps.index-secrets.outputs.enabled == 'true'
+        run: python scripts/validate_corpus.py
 
       - name: Rebuild Qdrant index
+        if: steps.index-secrets.outputs.enabled == 'true'
         env:
           LLM_PROVIDER: gemini
           VECTOR_BACKEND: qdrant

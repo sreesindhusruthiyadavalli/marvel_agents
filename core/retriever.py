@@ -5,6 +5,7 @@ import json
 import hashlib
 import logging
 import os
+import time
 import uuid
 from pathlib import Path
 
@@ -293,6 +294,17 @@ class TemporalRetriever:
 
         embedding_fingerprint = self._embedding_fingerprint()
         index_fingerprint = self._source_fingerprint()
+        expected_ids = {
+            str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id)) for doc_id in ids
+        }
+
+        # Recover from an interrupted swap: if the configured name is missing,
+        # a previously verified staging collection can be promoted without
+        # re-embedding anything.
+        if not self.qdrant.collection_exists(self.collection_name):
+            self._recover_qdrant_target(
+                expected_ids, embedding_fingerprint, index_fingerprint
+            )
 
         existing: dict[str, dict] = {}
         if self.qdrant.collection_exists(self.collection_name):
@@ -305,9 +317,6 @@ class TemporalRetriever:
             for point in existing.values()
         )
 
-        expected_ids = {
-            str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id)) for doc_id in ids
-        }
         vectors: dict[str, list[float]] = {}
         to_embed: list[tuple[str, str]] = []
 
@@ -399,10 +408,144 @@ class TemporalRetriever:
 
         LOGGER.info("Qdrant index ready (%d documents)", len(points))
 
-    def _activate_qdrant_collection(self, staging: str) -> str | None:
-        """Point the configured name at staging and return the previous name."""
+    def _staging_collections(self) -> list[str]:
+        prefix = f"{self.collection_name}__staging_"
+        return sorted(
+            collection.name
+            for collection in self.qdrant.get_collections().collections
+            if collection.name.startswith(prefix)
+        )
+
+    def _staging_collection_is_complete(
+        self,
+        staging: str,
+        expected_ids: set[str],
+        embedding_fingerprint: str,
+        index_fingerprint: str,
+    ) -> bool:
+        """Check that a retained staging collection matches the current corpus."""
+        try:
+            count = self.qdrant.count(collection_name=staging, exact=True).count
+            if count != len(expected_ids):
+                return False
+
+            seen: set[str] = set()
+            embedding_fingerprints: set[str] = set()
+            index_fingerprints: set[str] = set()
+            offset = None
+            while True:
+                points, offset = self.qdrant.scroll(
+                    collection_name=staging,
+                    limit=256,
+                    offset=offset,
+                    with_payload=["embedding_fingerprint", "index_fingerprint"],
+                    with_vectors=False,
+                )
+                for point in points:
+                    payload = point.payload or {}
+                    seen.add(str(point.id))
+                    embedding_fingerprints.add(
+                        payload.get("embedding_fingerprint")
+                    )
+                    index_fingerprints.add(payload.get("index_fingerprint"))
+                if offset is None:
+                    break
+
+            return (
+                seen == expected_ids
+                and embedding_fingerprints == {embedding_fingerprint}
+                and index_fingerprints == {index_fingerprint}
+            )
+        except Exception:
+            LOGGER.warning(
+                "Could not inspect staging collection %s", staging, exc_info=True
+            )
+            return False
+
+    def _recover_qdrant_target(
+        self,
+        expected_ids: set[str],
+        embedding_fingerprint: str,
+        index_fingerprint: str,
+    ) -> bool:
+        """Promote a verified staging collection left by an interrupted swap."""
+        for staging in self._staging_collections():
+            if not self._staging_collection_is_complete(
+                staging, expected_ids, embedding_fingerprint, index_fingerprint
+            ):
+                continue
+            LOGGER.warning(
+                "Recovering %s from verified staging collection %s",
+                self.collection_name,
+                staging,
+            )
+            try:
+                self._create_alias_with_retry(staging)
+                return True
+            except Exception:
+                LOGGER.error(
+                    "Could not promote staging collection %s; it is retained",
+                    staging,
+                    exc_info=True,
+                )
+                return False
+        return False
+
+    def _create_alias_with_retry(self, staging: str) -> None:
         from qdrant_client import models
 
+        last_error = None
+        for attempt in range(3):
+            try:
+                self.qdrant.update_collection_aliases(
+                    change_aliases_operations=[
+                        models.CreateAliasOperation(
+                            create_alias=models.CreateAlias(
+                                collection_name=staging,
+                                alias_name=self.collection_name,
+                            )
+                        )
+                    ]
+                )
+                return
+            except Exception as exc:
+                last_error = exc
+                if attempt < 2:
+                    time.sleep(1 + attempt)
+        if last_error:
+            raise last_error
+
+    def _switch_alias_with_retry(self, staging: str) -> None:
+        from qdrant_client import models
+
+        last_error = None
+        for attempt in range(3):
+            try:
+                self.qdrant.update_collection_aliases(
+                    change_aliases_operations=[
+                        models.DeleteAliasOperation(
+                            delete_alias=models.DeleteAlias(
+                                alias_name=self.collection_name
+                            )
+                        ),
+                        models.CreateAliasOperation(
+                            create_alias=models.CreateAlias(
+                                collection_name=staging,
+                                alias_name=self.collection_name,
+                            )
+                        ),
+                    ]
+                )
+                return
+            except Exception as exc:
+                last_error = exc
+                if attempt < 2:
+                    time.sleep(1 + attempt)
+        if last_error:
+            raise last_error
+
+    def _activate_qdrant_collection(self, staging: str) -> str | None:
+        """Point the configured name at staging and return the previous name."""
         aliases = {
             alias.alias_name: alias.collection_name
             for alias in self.qdrant.get_aliases().aliases
@@ -411,21 +554,7 @@ class TemporalRetriever:
 
         if previous:
             # One atomic request switches the alias from the old collection.
-            self.qdrant.update_collection_aliases(
-                change_aliases_operations=[
-                    models.DeleteAliasOperation(
-                        delete_alias=models.DeleteAlias(
-                            alias_name=self.collection_name
-                        )
-                    ),
-                    models.CreateAliasOperation(
-                        create_alias=models.CreateAlias(
-                            collection_name=staging,
-                            alias_name=self.collection_name,
-                        )
-                    ),
-                ]
-            )
+            self._switch_alias_with_retry(staging)
             return previous
 
         if self.qdrant.collection_exists(self.collection_name):
@@ -434,16 +563,7 @@ class TemporalRetriever:
             # here leaves the data intact for a retry.
             self.qdrant.delete_collection(self.collection_name)
 
-        self.qdrant.update_collection_aliases(
-            change_aliases_operations=[
-                models.CreateAliasOperation(
-                    create_alias=models.CreateAlias(
-                        collection_name=staging,
-                        alias_name=self.collection_name,
-                    )
-                )
-            ]
-        )
+        self._create_alias_with_retry(staging)
         return None
 
     def _discard_staging_collection(self, staging: str) -> None:
