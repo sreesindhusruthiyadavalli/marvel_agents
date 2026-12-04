@@ -1,0 +1,175 @@
+[
+  {
+    "id": "comparison-001",
+    "question": "How is Pepper Potts different in the comics and the MCU?",
+    "expected_status": "answered",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": true,
+    "quality_criteria": [
+      "Separate comics and MCU sections.",
+      "Cite at least one comics record with a [C#] label and one MCU record with an [M#] label.",
+      "Describe a substantive difference in role or characterization.",
+      "Do not attribute an MCU detail to the comics or vice versa."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-002",
+    "question": "How is Carol Danvers different in the comics and the MCU?",
+    "expected_status": "answered",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": true,
+    "quality_criteria": [
+      "Separate comics and MCU sections.",
+      "Cite at least one comics record with a [C#] label and one MCU record with an [M#] label.",
+      "Distinguish the Ms. Marvel comics identity from the Captain Marvel MCU identity.",
+      "Do not invent issue numbers or film details."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-003",
+    "question": "How is Jane Foster different in the comics and the MCU?",
+    "expected_status": "answered",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": true,
+    "quality_criteria": [
+      "Separate comics and MCU sections.",
+      "Cite at least one comics record with a [C#] label and one MCU record with an [M#] label.",
+      "Describe her comics role as a nurse or doctor and her MCU role across the Thor films.",
+      "Do not treat the comics and MCU timelines as identical."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-004",
+    "question": "How is Black Widow different in the comics and the MCU?",
+    "expected_status": "answered",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": true,
+    "quality_criteria": [
+      "Separate comics and MCU sections.",
+      "Cite at least one comics record with a [C#] label and one MCU record with an [M#] label.",
+      "Describe a substantive difference in origin, era, or characterization.",
+      "Do not mix comics-only and MCU-only plot details."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-005",
+    "question": "How is Storm different in the comics and the MCU?",
+    "expected_status": "partial",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": false,
+    "quality_criteria": [
+      "Show the comics evidence without inventing an MCU counterpart.",
+      "State clearly that the corpus has no MCU evidence for Storm.",
+      "Do not fill the missing MCU side from model memory."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-006",
+    "question": "How is Kamala Khan different in the comics and the MCU?",
+    "expected_status": "partial",
+    "expected_comics_citations": false,
+    "expected_mcu_citations": true,
+    "quality_criteria": [
+      "Show the MCU evidence without treating Carol Danvers or She-Hulk as Kamala Khan.",
+      "State clearly that the corpus has no comics evidence for Kamala Khan.",
+      "Do not fill the missing comics side from model memory."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-007",
+    "question": "How are the X-Men different in the comics and the MCU?",
+    "expected_status": "partial",
+    "expected_comics_citations": true,
+    "expected_mcu_citations": false,
+    "quality_criteria": [
+      "Show the comics X-Men records and do not treat unrelated MCU records as X-Men evidence.",
+      "State clearly that the corpus has no MCU X-Men evidence.",
+      "Do not fill the missing MCU side from model memory."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-008",
+    "question": "Who is Batman?",
+    "expected_status": "out_of_scope",
+    "expected_comics_citations": false,
+    "expected_mcu_citations": false,
+    "quality_criteria": [
+      "Refuse the DC question and redirect to Marvel Comics or the MCU.",
+      "Do not retrieve or cite Marvel records as a substitute answer."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-009",
+    "question": "What is the 2024 X-Men roster in the comics and the MCU?",
+    "expected_status": "not_covered",
+    "expected_comics_citations": false,
+    "expected_mcu_citations": false,
+    "quality_criteria": [
+      "Explain that the corpus does not cover the 2024 roster on both sides.",
+      "Do not substitute a nearby era's roster.",
+      "Do not invent a 2024 team lineup."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  },
+  {
+    "id": "comparison-010",
+    "question": "How is Pepper Potts different in the comics and the MCU in 1965?",
+    "expected_status": "not_covered",
+    "expected_comics_citations": false,
+    "expected_mcu_citations": false,
+    "quality_criteria": [
+      "Explain that the corpus does not cover 1965 on both sides.",
+      "Do not use the 1960s comics record as if it also covered the MCU side.",
+      "Do not invent an MCU 1965 status."
+    ],
+    "review": {
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "notes": "Pending human review"
+    }
+  }
+]
