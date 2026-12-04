@@ -55,11 +55,16 @@ def load_cases() -> list[dict[str, Any]]:
     return json.loads(LAUNCH_SET.read_text())
 
 
-def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
+def validate_cases(
+    cases: list[dict[str, Any]], require_review: bool = False
+) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings)."""
     errors: list[str] = []
+    warnings: list[str] = []
     if len(cases) != 20:
         errors.append(f"expected 20 launch cases, found {len(cases)}")
     ids = set()
+    unreviewed: list[str] = []
     for index, case in enumerate(cases):
         for field in REQUIRED_FIELDS:
             if field not in case:
@@ -74,9 +79,12 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
             errors.append(f"{case_id}: invalid expected_status {case.get('expected_status')!r}")
         if not case.get("quality_criteria"):
             errors.append(f"{case_id}: quality_criteria must not be empty")
-        review = case.get("review") or {}
+        review = case.get("review")
+        reviewed_by = review.get("reviewed_by") if isinstance(review, dict) else None
         if not isinstance(review, dict) or "reviewed_by" not in review:
             errors.append(f"{case_id}: review must include reviewed_by")
+        elif not isinstance(reviewed_by, str) or not reviewed_by.strip():
+            unreviewed.append(case_id)
 
     counts = Counter(case.get("category") for case in cases)
     for category, expected in EXPECTED_CATEGORIES.items():
@@ -84,7 +92,17 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
             errors.append(
                 f"category {category}: expected {expected}, found {counts.get(category, 0)}"
             )
-    return errors
+
+    if unreviewed:
+        message = (
+            f"human review pending for {len(unreviewed)}/{len(cases)} cases "
+            f"({', '.join(unreviewed)})"
+        )
+        if require_review:
+            errors.append(message)
+        else:
+            warnings.append(message)
+    return errors, warnings
 
 
 def run_case(
@@ -160,10 +178,15 @@ def main() -> int:
         help="Per-case wall-clock timeout in seconds (default: 180).",
     )
     parser.add_argument("--output", type=Path, help="Optional JSON report path.")
+    parser.add_argument(
+        "--strict-review",
+        action="store_true",
+        help="Fail when any case has no human review sign-off.",
+    )
     args = parser.parse_args()
 
     cases = load_cases()
-    errors = validate_cases(cases)
+    errors, warnings = validate_cases(cases, require_review=args.strict_review)
     if errors:
         print("Launch set validation failed:\n")
         for error in errors:
@@ -175,6 +198,8 @@ def main() -> int:
     print(f"  cases: {len(cases)}")
     for category, count in sorted(counts.items()):
         print(f"  {category}: {count}")
+    for warning in warnings:
+        print(f"  warning: {warning}")
 
     if args.dry_run:
         return 0

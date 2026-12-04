@@ -23,7 +23,10 @@ LOGGER.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 
 st.set_page_config(page_title="Multiverse Mind Map", layout="wide")
 st.title("🌌 Multiverse Mind Map")
-st.caption("Marvel Comics and MCU Q&A, plus timeline-grounded counterfactuals.")
+st.caption(
+    "Marvel Comics and MCU Q&A, comics-vs-MCU comparisons, "
+    "plus timeline-grounded counterfactuals."
+)
 st.caption(
     "Unofficial fan project. Not affiliated with Marvel or Disney. "
     "Answers are AI-generated; verify important details."
@@ -38,7 +41,7 @@ def load_streamlit_secrets():
         "VECTOR_BACKEND", "QDRANT_URL", "QDRANT_API_KEY", "QDRANT_COLLECTION",
         "QUERY_LIMIT_PER_SESSION", "DAILY_QUERY_LIMIT", "CACHE_TTL_SECONDS",
         "CACHE_MAX_ENTRIES", "QUERY_TIMEOUT_SECONDS", "LLM_TIMEOUT_SECONDS",
-        "FEEDBACK_LOG_PATH", "LOG_LEVEL", "INDEX_REBUILD_TIMEOUT_SECONDS",
+        "FEEDBACK_LOG_PATH", "LOG_LEVEL",
         "OLLAMA_MODEL", "OLLAMA_BASE_URL",
     )
     # Accessing st.secrets can copy every secret into os.environ. Snapshot explicit
@@ -148,8 +151,23 @@ def run_guardrailed(
     answer_cache.set(cache_key, result)
     elapsed_ms = int((time.perf_counter() - started) * 1000)
     status = result.get("status", "unknown") if isinstance(result, dict) else "unknown"
-    evidence_count = len(result.get("evidence", [])) if isinstance(result, dict) else 0
-    filters = (result.get("filters") or {}) if isinstance(result, dict) else {}
+    if isinstance(result, dict):
+        if "evidence" in result:
+            evidence_count = len(result.get("evidence", []))
+        else:
+            evidence_count = len(result.get("comics_evidence", [])) + len(
+                result.get("mcu_evidence", [])
+            )
+        filters = result.get("filters") or {}
+    else:
+        evidence_count = 0
+        filters = {}
+    if "comics" in filters:
+        log_universe = "comics+mcu"
+        log_continuity = "per-side"
+    else:
+        log_universe = filters.get("universe") or "any"
+        log_continuity = filters.get("continuity") or "any"
     LOGGER.info(
         "marvel_query mode=%s status=%s cached=false evidence=%d latency_ms=%d "
         "universe=%s continuity=%s",
@@ -157,8 +175,8 @@ def run_guardrailed(
         status,
         evidence_count,
         elapsed_ms,
-        filters.get("universe") or "any",
-        filters.get("continuity") or "any",
+        log_universe,
+        log_continuity,
     )
     return result, False
 
@@ -231,9 +249,155 @@ def _first_sentences(text: str, limit: int = 2) -> str:
     return " ".join(part for part in parts[:limit] if part)
 
 
-def render_spotlight_grounded(result: dict, question: str) -> None:
+def set_widget_value(key: str, value: str) -> None:
+    st.session_state[key] = value
+
+
+def render_suggestions(
+    suggestions: list[str], target_key: str, prefix: str
+) -> None:
+    if not suggestions:
+        return
+    st.markdown("**Try a related question:**")
+    for index, suggestion in enumerate(suggestions):
+        digest = hashlib.sha256(suggestion.encode("utf-8")).hexdigest()[:8]
+        st.button(
+            suggestion,
+            key=f"{prefix}_{index}_{digest}",
+            on_click=set_widget_value,
+            args=(target_key, suggestion),
+        )
+
+
+def render_topic_request(question: str) -> None:
+    digest = hashlib.sha256(f"topic|{question}".encode("utf-8")).hexdigest()[:12]
+    submitted_key = f"topic_request_submitted_{digest}"
+    if st.session_state.get(submitted_key):
+        st.caption("✅ Topic request recorded.")
+        return
+    with st.expander("📬 Request this topic"):
+        with st.form(f"topic_request_form_{digest}", clear_on_submit=True):
+            note = st.text_area(
+                "What should the corpus cover? (optional)",
+                key=f"topic_request_note_{digest}",
+                height=80,
+            )
+            submitted = st.form_submit_button("Send topic request")
+            if submitted:
+                saved = record_feedback(
+                    mode="Coverage gap",
+                    question=question,
+                    answer="",
+                    rating="topic_request",
+                    comment=note,
+                    metadata={
+                        "backend": retriever.backend,
+                        "index_version": getattr(retriever, "index_version", ""),
+                    },
+                )
+                st.session_state[submitted_key] = True
+                if saved:
+                    st.success("Thanks — the topic request was saved.")
+                else:
+                    st.warning(
+                        "Thanks — the topic request was recorded for this session."
+                    )
+
+
+def render_evidence_column(
+    title: str, evidence: list[dict], empty_message: str
+) -> None:
+    st.markdown(f"#### {title}")
+    if not evidence:
+        st.info(empty_message)
+        return
+    for item in evidence:
+        labels = [item["universe"], item["continuity"]]
+        if item.get("era"):
+            labels.append(item["era"])
+        st.markdown(
+            f"**[{item['citation']}] {item['source_title']}** "
+            f"· {' · '.join(labels)}"
+        )
+        st.caption(f"Source record: `{item['source_path']}`")
+        st.write(item["text"])
+
+
+def render_comparison_result(result: dict, question: str) -> None:
+    status = result["status"]
+    if status == "out_of_scope":
+        st.info(result["answer"])
+        render_suggestions(
+            result.get("suggestions", []),
+            "compare_question_input",
+            "compare_suggest",
+        )
+        return
+
+    if status == "answered":
+        st.markdown("### Comparison")
+        st.markdown(result["answer"])
+        st.session_state.setdefault("history", []).append({
+            "question": question,
+            "mode": "Comics vs. MCU comparison",
+            "answer": result["answer"],
+        })
+        render_feedback("Comics vs. MCU comparison", question, result["answer"])
+    else:
+        st.warning(result["answer"])
+
+    comics_evidence = result.get("comics_evidence", [])
+    mcu_evidence = result.get("mcu_evidence", [])
+    if comics_evidence or mcu_evidence:
+        col1, col2 = st.columns(2)
+        with col1:
+            render_evidence_column(
+                "Comics evidence",
+                comics_evidence,
+                "No comics evidence found for this question.",
+            )
+        with col2:
+            render_evidence_column(
+                "MCU evidence",
+                mcu_evidence,
+                "No MCU evidence found for this question.",
+            )
+
+    if status != "answered":
+        render_suggestions(
+            result.get("suggestions", []),
+            "compare_question_input",
+            "compare_suggest",
+        )
+        render_topic_request(question)
+
+    with st.expander("🤖 Workflow agents"):
+        st.write(" → ".join(result.get("agents", [])))
+        filters = result.get("filters") or {}
+        if filters:
+            for side in ("comics", "mcu"):
+                side_filters = filters.get(side, {})
+                applied = ", ".join(
+                    f"{key}={value}"
+                    for key, value in side_filters.items()
+                    if value
+                )
+                st.caption(
+                    f"{side.title()} filters: "
+                    + (applied or "no universe or continuity filter inferred.")
+                )
+
+
+def render_spotlight_grounded(
+    result: dict, question: str, question_key: str
+) -> None:
     if result["status"] == "out_of_scope":
         st.info(result["answer"])
+        render_suggestions(
+            result.get("suggestions", []),
+            question_key,
+            f"spotlight_suggest_{question_key}",
+        )
         return
     if result["status"] == "not_covered":
         st.warning(result["answer"])
@@ -245,6 +409,11 @@ def render_spotlight_grounded(result: dict, question: str) -> None:
                         f"· {item['universe']} · {item['continuity']}"
                     )
                     st.write(item["text"])
+        render_suggestions(
+            result.get("suggestions", []),
+            question_key,
+            f"spotlight_suggest_{question_key}",
+        )
         return
 
     st.markdown("### Answer")
@@ -378,7 +547,11 @@ def render_character_spotlight(profile: dict, era: str, era_data: dict) -> None:
                 result, cached = outcome
                 if cached:
                     st.caption("⚡ Served from cache")
-                render_spotlight_grounded(result, question.strip())
+                render_spotlight_grounded(
+                    result,
+                    question.strip(),
+                    f"spotlight_question_{key_suffix}",
+                )
         else:
             outcome = run_guardrailed(
                 "counterfactual",
@@ -429,15 +602,16 @@ for era_path in era_files:
         timeline.append((era_data["era"], era_range, era_data))
 timeline.sort(key=lambda item: item[1][0])
 
-# --- TAB 1: Grounded Q&A, TAB 2: Counterfactuals, TAB 3: Timeline, TAB 4: History ---
-tab1, tab2, tab3, tab4 = st.tabs([
+# --- TAB 1: Q&A, TAB 2: Comparison, TAB 3: Counterfactuals, TAB 4: Explore, TAB 5: History ---
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📖 Marvel Comics + MCU Q&A",
+    "⚖️ Comics vs. MCU",
     "💬 Counterfactuals",
     "🧭 Explore",
     "📜 History",
 ])
 
-with tab3:
+with tab4:
     st.subheader("Timeline")
     st.caption(
         "Pick an era to see its social context and the characters active at the time. "
@@ -508,8 +682,8 @@ with tab3:
             if matches:
                 render_character_spotlight(matches[0], era, era_data)
 
-# --- TAB 2: Counterfactuals ---
-with tab2:
+# --- TAB 3: Counterfactuals ---
+with tab3:
     st.subheader("Ask a Counterfactual Question")
     st.caption(
         "Example: 'How would Professor X have framed the mutant registration debate in 1964?'"
@@ -624,6 +798,11 @@ with tab1:
                 st.caption("⚡ Served from cache")
             if result["status"] == "out_of_scope":
                 st.info(result["answer"])
+                render_suggestions(
+                    result.get("suggestions", []),
+                    "marvel_question_input",
+                    "qa_suggest",
+                )
             elif result["status"] == "not_covered":
                 st.warning(result["answer"])
                 if result["evidence"]:
@@ -635,6 +814,12 @@ with tab1:
                             )
                             st.caption(f"Source record: `{item['source_path']}`")
                             st.write(item["text"])
+                render_suggestions(
+                    result.get("suggestions", []),
+                    "marvel_question_input",
+                    "qa_suggest",
+                )
+                render_topic_request(marvel_question.strip())
             else:
                 st.markdown("### Answer")
                 st.markdown(result["answer"])
@@ -669,8 +854,44 @@ with tab1:
                         ) if any(result["filters"].values()) else "No universe or continuity filter inferred."
                     )
 
-# --- TAB 4: History ---
-with tab4:
+# --- TAB 2: Comics vs. MCU comparison ---
+with tab2:
+    st.subheader("Compare the comics and the MCU")
+    st.caption(
+        "Ask a question that has answers in both continuities. "
+        "The app retrieves each side separately and shows the evidence."
+    )
+    if "compare_example_question" in st.session_state:
+        st.session_state.compare_question_input = st.session_state.pop(
+            "compare_example_question"
+        )
+    compare_question = st.text_area(
+        "Your comparison question:",
+        placeholder="e.g., How is Pepper Potts different in the comics and the MCU?",
+        key="compare_question_input",
+        height=100,
+    )
+    if st.button(
+        "⚖️ Compare",
+        disabled=not compare_question.strip()
+        or not limiter.has_budget(st.session_state),
+        key="compare_button",
+    ):
+        outcome = run_guardrailed(
+            "comparison",
+            compare_question.strip(),
+            None,
+            None,
+            lambda: qa_orchestrator.compare(compare_question.strip()),
+        )
+        if outcome is not None:
+            result, cached = outcome
+            if cached:
+                st.caption("⚡ Served from cache")
+            render_comparison_result(result, compare_question.strip())
+
+# --- TAB 5: History ---
+with tab5:
     st.subheader("Recent Questions")
     history = st.session_state.get("history", [])
     if not history:
@@ -692,22 +913,6 @@ with st.sidebar:
         f"daily budget remaining: {limiter.remaining_daily()} / {limiter.daily_limit}"
     )
 
-    if st.button("🔄 Rebuild Index"):
-        try:
-            with st.spinner("Rebuilding the vector index..."):
-                run_with_timeout(
-                    lambda: retriever._load_all_data(force=True),
-                    float(os.getenv("INDEX_REBUILD_TIMEOUT_SECONDS", "600")),
-                )
-                answer_cache.clear()
-            st.success("Index rebuilt!")
-        except CallTimeout:
-            st.error("The index rebuild took too long. Check the model and vector-store logs.")
-        except Exception as exc:  # pragma: no cover - depends on external services
-            LOGGER.exception("Index rebuild failed")
-            st.error("The index could not be rebuilt. Check the provider settings and logs.")
-            st.caption(f"Details: {type(exc).__name__}")
-
     if st.button("🧹 Clear Answer Cache"):
         answer_cache.clear()
         st.success("Answer cache cleared.")
@@ -724,6 +929,18 @@ with st.sidebar:
     for ex in qa_examples:
         if st.button(ex[:52] + "...", key="qa_" + ex[:24]):
             st.session_state["qa_example_question"] = ex
+            st.rerun()
+
+    st.divider()
+    st.markdown("**Comparison examples:**")
+    compare_examples = [
+        "How is Pepper Potts different in the comics and the MCU?",
+        "How is Captain Marvel different in the comics and the MCU?",
+        "How is Jane Foster different in the comics and the MCU?",
+    ]
+    for ex in compare_examples:
+        if st.button(ex[:52] + "...", key="cmp_" + ex[:24]):
+            st.session_state["compare_example_question"] = ex
             st.rerun()
 
     st.divider()

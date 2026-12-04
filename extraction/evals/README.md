@@ -33,8 +33,21 @@ python scripts/run_launch_set.py --output extraction/evals/reports/launch.json
 
 The runner checks expected status and citation presence, records latency, and leaves a `review` slot for human sign-off. It is not a semantic judge; use the answer-quality suite or a human review for wording and factual accuracy.
 
+## Comparison set
+
+`comparison_set.json` is a separate 10-case set for the comics-vs-MCU workflow. It covers both-sided comparisons, one-sided `partial` cases, an out-of-scope question, and year/coverage gaps. Validate it in CI or run it against a live model:
+
+```bash
+python scripts/run_comparison_set.py --dry-run
+python scripts/run_comparison_set.py --output extraction/evals/reports/comparison.json
+```
+
+The runner checks the expected status and whether the expected `[C#]`/`[M#]` evidence side is present, records latency, and leaves a `review` slot for human sign-off. It is kept separate from the launch set so the 20-case launch category counts stay stable.
+
 ## Reading results
 
 Treat these as a baseline, not a certification. Routing labels are explicit and can be reviewed case by case. The non-LLM rubric checks required phrase groups and forbidden phrases; it is fast and repeatable but cannot establish semantic correctness. The LLM judge can assess meaning, but can also be inconsistent and must be reviewed. Expand the set with representative mistakes before using aggregate scores to compare changes. The launch set adds status and citation-presence checks, but the current sets do not yet measure retrieval relevance, citation correctness, or multi-turn behavior.
+
+The launch and comparison sets still need human review sign-off. Use `--strict-review` on either runner when you want missing sign-off to fail the command.
 
 The vector index is rebuilt only when its source JSON fingerprint changes, and document/query embeddings are sent in batches. Use `--suite routing` while tuning routing to avoid initializing the retriever and running answer generation.

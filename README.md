@@ -1,6 +1,6 @@
 # 🌌 Multiverse Mind Map
 
-Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app combines a grounded Q&A workflow, a timeline that shows the characters active in each era, and on-demand character profiles with character-specific questions.
+Marvel Comics and MCU Q&A, plus era-grounded counterfactual analysis. The app combines a grounded Q&A workflow, a side-by-side comics-vs-MCU comparison mode, a timeline that shows the characters active in each era, and on-demand character profiles with character-specific questions. When a question falls outside the corpus, the app suggests related questions and offers a coverage-gap form instead of leaving a dead end.
 
 > **Unofficial fan project.** Not affiliated with or endorsed by Marvel or Disney. The corpus contains original summaries and profiles, not reproduced comic pages. Generated answers may be incomplete; verify important details.
 
@@ -58,11 +58,13 @@ The expansion adds female heroes across the 1960s-2020s and supporting character
 - **Comics supporting:** Pepper Potts, Peggy Carter, Jane Foster, Mary Jane Watson, Gwen Stacy, Betty Ross
 - **MCU supporting:** Pepper Potts, Peggy Carter, Jane Foster, Darcy Lewis, MJ, Nakia, Happy Hogan, Wong
 
-Use **Rebuild Index** in the UI after changing the JSON corpus.
+After changing the JSON corpus, run `python scripts/build_index.py --force`, or let the **Rebuild vector index** GitHub Action refresh Qdrant on push.
 
 ## Architecture
 
 The counterfactual workflow routes a question into an era, character list, and social issue, retrieves era-filtered context from ChromaDB, and asks the reasoner to produce an answer with grounding and inference markers. The general Marvel Q&A workflow uses a separate continuity-aware prompt and a `Scope Agent → Evidence Agent → Answer Agent` sequence with citation checks.
+
+The comparison workflow runs the scope and evidence agents for each universe separately, labels the results `[C#]` and `[M#]`, and asks the comparison agent for a comics section, an MCU section, and a key-differences summary. If only one side has evidence, it returns `partial` and shows that side without filling the missing side from model memory.
 
 Curated knowledge is stored as JSON. The retriever attaches metadata to each record so it can filter by universe, continuity, and era before vector ranking.
 
@@ -82,14 +84,26 @@ Validate the corpus before indexing or deploying:
 python scripts/validate_corpus.py
 ```
 
-The validator checks required fields, era formats, duplicate records, and prints coverage counts. It has no model or database dependency, so it can run in CI. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the validator, model-free routing/profile and runtime checks, launch-set validation, and `py_compile` on every push and pull request.
+The validator checks required fields, era formats, duplicate records, and prints coverage counts. It has no model or database dependency, so it can run in CI. The GitHub Actions workflow in `.github/workflows/ci.yml` runs the validator, model-free routing/profile, comparison, and runtime checks, launch-set and comparison-set validation, and `py_compile` on every push and pull request.
 
 Run the model-free checks locally with:
 
 ```bash
 python scripts/check_routing.py
+python scripts/check_comparison.py
 python scripts/check_runtime.py
 ```
+
+### Comparison set
+
+`extraction/evals/comparison_set.json` is a separate 10-case set for the comics-vs-MCU workflow: both-sided comparisons, one-sided `partial` cases, an out-of-scope question, and year/coverage gaps. Validate its structure in CI or run it against a live model:
+
+```bash
+python scripts/run_comparison_set.py --dry-run
+python scripts/run_comparison_set.py --output extraction/evals/reports/comparison.json
+```
+
+Use `--limit`, `--ids`, and `--timeout` to run a subset. The set is separate from the 20-question launch set so the launch category counts stay stable. Each case has a `review` block; `--strict-review` makes missing human sign-off a failure.
 
 ### Launch set
 
@@ -108,7 +122,7 @@ LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant python scripts/run_launch_set.py
 
 Use `--limit N`, `--ids launch-015 launch-016`, or `--timeout SECONDS` to run a subset or bound slow provider calls.
 
-Each case records expected status, whether citations are required, quality criteria, and a review slot for a human sign-off.
+Each case records expected status, whether citations are required, quality criteria, and a review slot for a human sign-off. Use `--strict-review` to require a non-empty `reviewed_by` value for every case; the dry run prints a warning while reviews are still pending.
 
 ## Launch hardening
 
@@ -117,10 +131,10 @@ The app applies guardrails around every model-backed request:
 - **Per-session and daily limits:** `QUERY_LIMIT_PER_SESSION` (default `20`) and `DAILY_QUERY_LIMIT` (default `200`).
 - **Answer cache:** repeated questions are served from an in-memory TTL cache (`CACHE_TTL_SECONDS`, `CACHE_MAX_ENTRIES`) keyed by mode, question, filters, and corpus fingerprint.
 - **Timeouts and fallbacks:** `QUERY_TIMEOUT_SECONDS` and `LLM_TIMEOUT_SECONDS` bound model calls; failures show a friendly message and leave the timeline usable.
-- **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback.
+- **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback. Summarize the log with `python scripts/summarize_feedback.py` to see ratings by mode, top not-helpful questions, topic requests, and recent comments.
 - **Observability:** each request logs mode, status, cache hit, evidence count, latency, and applied filters. Questions and answers are not logged.
 - **Coverage guard:** a question that names a specific year must be covered by a character or arc record; otherwise the app returns `not_covered` instead of borrowing a nearby era.
-- **Prebuilt index:** `python scripts/build_index.py` builds or refreshes the vector index ahead of a deployment; use `--force` to rebuild.
+- **Prebuilt index:** `python scripts/build_index.py` builds or refreshes the vector index ahead of a deployment. It loads `.streamlit/secrets.toml` when present, so a local run targets the same Gemini/Qdrant configuration as the deployed app; explicit environment variables take precedence. Use `--force` to rebuild.
 
 All of these settings can also be provided as Streamlit secrets.
 
@@ -131,9 +145,19 @@ The Streamlit UI can use hosted Gemini inference and embeddings with Qdrant Clou
 1. Create a Gemini API key and a Qdrant Cloud cluster, then copy the Qdrant cluster URL and API key.
 2. In Streamlit Community Cloud, deploy this repository with `app.py` as the entry point. `runtime.txt` pins Python 3.11 to match CI.
 3. In the app's **Settings → Secrets**, add the values shown in [`.streamlit/secrets.example.toml`](.streamlit/secrets.example.toml), replacing the example credentials. Never commit the real `secrets.toml`.
-4. The first hosted app start builds the vector index in Qdrant from `data/`. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. Use **Rebuild Index** after changing the corpus, or run `python scripts/build_index.py --force` during deployment to build it before the first visitor.
+4. The first hosted app start builds the vector index in Qdrant from `data/` if the collection is empty or stale. Later starts compare the source and embedding configuration fingerprint and reuse the existing index when it matches. To rebuild ahead of users, run `python scripts/build_index.py --force` locally (it reads `.streamlit/secrets.toml`) or trigger the **Rebuild vector index** GitHub Action.
 
 The Qdrant collection and Gemini embedding model must use matching vector dimensions. This configuration uses 768 dimensions. If you change the embedding model or dimensions, the index fingerprint changes and the app rebuilds the collection. The rebuild replaces the collection's current contents.
+
+### Automatic index rebuilds
+
+[`.github/workflows/rebuild-index.yml`](.github/workflows/rebuild-index.yml) rebuilds the shared Qdrant collection when `data/**`, the retrieval/embedding code, or the build script changes on `main`. Pull requests do not touch the collection. Add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `GEMINI_API_KEY`
+- `QDRANT_URL`
+- `QDRANT_API_KEY`
+
+Optionally set `GEMINI_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_DIMENSIONS`, and `QDRANT_COLLECTION`; the workflow defaults match `.streamlit/secrets.example.toml`. The action validates the corpus before rebuilding, so invalid JSON cannot wipe the live collection.
 
 For local development with hosted providers, copy the example file to `.streamlit/secrets.toml` and fill in real credentials. The local CLI and default configuration remain Ollama + ChromaDB; use environment variables to select other providers outside Streamlit:
 
@@ -143,7 +167,7 @@ LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant python -m streamlit run app.py
 
 ## MVP path
 
-See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metrics, and risks. For a walkthrough of the shipped flows, use [DEMO.md](DEMO.md). The short version:
+See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, current status, gaps, metrics, and risks. For a walkthrough of the shipped flows, use [DEMO.md](DEMO.md). The short version:
 
 1. Keep the grounded Q&A path as the core product; make "not covered" a first-class answer.
 2. Ship a deployed demo with server-side secrets, caching, rate limits, and a disclaimer.
@@ -163,6 +187,8 @@ See [MVP_PLAN.md](MVP_PLAN.md) for the launch scope, gaps, two-week plan, metric
 
 ## Sample questions
 
+- How is Pepper Potts different in the comics and the MCU?
+- How is Captain Marvel different in the comics and the MCU?
 - Which character did Natalie Portman play in the MCU?
 - Who is Jane Foster?
 - How did Iron Man die in *Endgame*, and how did Doctor Doom return?

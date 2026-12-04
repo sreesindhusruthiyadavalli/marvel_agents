@@ -45,7 +45,7 @@ Ask:
 
 > **What is the full roster of the 2024 X-Men team?**
 
-Expected: a `not_covered` response that explains the corpus gap instead of inventing a roster.
+Expected: a `not_covered` response that explains the corpus gap instead of inventing a roster. Point out the suggested follow-up questions and the **Request this topic** form, which turn the gap into a next step.
 
 Then ask something unrelated:
 
@@ -53,14 +53,27 @@ Then ask something unrelated:
 
 Expected: a refusal that redirects to Marvel Comics or the MCU.
 
-## 4. Show the timeline (45 seconds)
+## 4. Show a comparison (60 seconds)
+
+Open **⚖️ Comics vs. MCU** and ask:
+
+> **How is Pepper Potts different in the comics and the MCU?**
+
+Expected:
+- A comics section, an MCU section, and a key-differences summary.
+- `[C#]` citations for comics records and `[M#]` citations for MCU records.
+- Separate **Comics evidence** and **MCU evidence** columns beneath the answer.
+
+Then try a comparison that only the corpus covers on one side, such as a supporting character with no MCU record. Expected: a `partial` warning that shows the available side and explicitly declines to fill the missing side from model memory.
+
+## 5. Show the timeline (45 seconds)
 
 Open the **Explore** tab:
 - Pick an era and show its social context and the characters active at the time.
 - Choose a character, such as Storm in the 1970s, to show the compact profile.
 - Ask a question about that character from the spotlight to show character-level Q&A.
 
-## 5. Show a counterfactual (45 seconds)
+## 6. Show a counterfactual (45 seconds)
 
 Open **Counterfactuals** and ask:
 
@@ -71,7 +84,7 @@ Expected:
 - A hypothetical answer grounded in Storm's 1970s profile.
 - Grounding and inference markers in the expander.
 
-## 6. Close with the limits (30 seconds)
+## 7. Close with the limits (30 seconds)
 
 > "This is deliberately small. It is strongest on the curated 1960s-2020s records, it can say 'not covered,' and it collects feedback so the next corpus additions come from real gaps. It is not a complete Marvel encyclopedia."
 
@@ -83,7 +96,13 @@ Ask the viewer to use the **Was this helpful?** form on one answer. Explain that
 
 - [ ] `python scripts/validate_corpus.py`
 - [ ] `python scripts/check_routing.py`
+- [ ] `python scripts/check_comparison.py`
 - [ ] `python scripts/check_runtime.py`
 - [ ] `python scripts/run_launch_set.py --dry-run`
-- [ ] One supported, one unsupported, and one out-of-scope question on the deployed URL.
+- [ ] `python scripts/run_comparison_set.py --dry-run`
+- [ ] `python scripts/run_launch_set.py --output extraction/evals/reports/launch.json`
+- [ ] `python scripts/run_comparison_set.py --output extraction/evals/reports/comparison.json`
+- [ ] Human review sign-off recorded in both sets, then `--strict-review` passes.
+- [ ] `python scripts/summarize_feedback.py` runs and reports the current backlog.
+- [ ] One supported, one comparison, one unsupported, and one out-of-scope question on the deployed URL.
 - [ ] Feedback form saves locally or reports the session-only fallback.
