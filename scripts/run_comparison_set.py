@@ -6,6 +6,7 @@ Examples:
     python scripts/run_comparison_set.py --limit 4
     python scripts/run_comparison_set.py --ids comparison-005 comparison-006
     python scripts/run_comparison_set.py --output extraction/evals/reports/comparison.json
+    python scripts/run_comparison_set.py --secrets .streamlit/secrets.toml
 
 The set is intentionally separate from the 20-question launch set so the
 launch-set category counts stay stable.
@@ -29,6 +30,7 @@ from core.llm import create_llm
 from core.retriever import TemporalRetriever
 from core.router import Router
 from core.runtime import CallTimeout, run_with_timeout
+from core.secrets import add_secrets_arguments, load_secrets_from_args
 
 COMPARISON_SET = ROOT / "extraction/evals/comparison_set.json"
 REQUIRED_FIELDS = (
@@ -188,6 +190,7 @@ def main() -> int:
         action="store_true",
         help="Fail when any case has no human review sign-off.",
     )
+    add_secrets_arguments(parser)
     args = parser.parse_args()
 
     cases = load_cases()
@@ -218,6 +221,8 @@ def main() -> int:
         if not cases:
             print(f"No comparison cases matched: {', '.join(sorted(wanted))}")
             return 1
+
+    load_secrets_from_args(args)
 
     llm = create_llm()
     retriever = TemporalRetriever(data_dir=str(ROOT / "data"), llm=llm)

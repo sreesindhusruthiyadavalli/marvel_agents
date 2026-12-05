@@ -6,11 +6,13 @@ Examples:
     python scripts/run_launch_set.py --limit 5
     python scripts/run_launch_set.py --ids launch-015 launch-016
     python scripts/run_launch_set.py --output extraction/evals/reports/launch.json
+    python scripts/run_launch_set.py --secrets .streamlit/secrets.toml
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -27,6 +29,24 @@ from core.reasoner import CounterfactualReasoner
 from core.retriever import TemporalRetriever
 from core.router import Router
 from core.runtime import CallTimeout, run_with_timeout
+from core.secrets import add_secrets_arguments, load_secrets_from_args
+
+DEFAULT_SECRETS_PATH = ROOT / ".streamlit" / "secrets.toml"
+
+def _read_toml(path: Path) -> dict:
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python < 3.11
+        try:
+            import tomli as tomllib
+        except ModuleNotFoundError as exc:
+            raise RuntimeError(
+                "Reading a secrets file on Python < 3.11 requires tomli. "
+                "Run `pip install -r requirements.txt`, or pass settings as "
+                "environment variables instead."
+            ) from exc
+    with path.open("rb") as handle:
+        return tomllib.load(handle)
 
 LAUNCH_SET = ROOT / "extraction/evals/launch_set.json"
 REQUIRED_FIELDS = (
@@ -179,10 +199,19 @@ def main() -> int:
     )
     parser.add_argument("--output", type=Path, help="Optional JSON report path.")
     parser.add_argument(
+        "--min-interval",
+        type=float,
+        help=(
+            "Minimum seconds between Gemini generation calls (default: 4.5 for "
+            "Gemini, 0 for local models). Set 0 to disable pacing."
+        ),
+    )
+    parser.add_argument(
         "--strict-review",
         action="store_true",
         help="Fail when any case has no human review sign-off.",
     )
+    add_secrets_arguments(parser)
     args = parser.parse_args()
 
     cases = load_cases()
@@ -213,6 +242,15 @@ def main() -> int:
         if not cases:
             print(f"No launch cases matched: {', '.join(sorted(wanted))}")
             return 1
+
+    load_secrets_from_args(args)
+
+    if args.min_interval is not None:
+        os.environ["GEMINI_MIN_INTERVAL_SECONDS"] = str(args.min_interval)
+    elif os.getenv("LLM_PROVIDER", "").lower() == "gemini":
+        # The free tier allows 15 generation requests per minute; pace calls so a
+        # full launch run does not trip the quota.
+        os.environ.setdefault("GEMINI_MIN_INTERVAL_SECONDS", "4.5")
 
     llm = create_llm()
     retriever = TemporalRetriever(data_dir=str(ROOT / "data"), llm=llm)

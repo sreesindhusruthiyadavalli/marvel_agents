@@ -120,7 +120,7 @@ Run it against the hosted configuration by setting the same environment variable
 LLM_PROVIDER=gemini VECTOR_BACKEND=qdrant python scripts/run_launch_set.py
 ```
 
-Use `--limit N`, `--ids launch-015 launch-016`, or `--timeout SECONDS` to run a subset or bound slow provider calls.
+Use `--limit N`, `--ids launch-015 launch-016`, or `--timeout SECONDS` to run a subset or bound slow provider calls. The runner paces Gemini calls (default 4.5s, roughly the free tier's 15 requests/minute) and retries transient 429/5xx errors using the provider's suggested delay; use `--min-interval 0` on a paid tier or override the retry settings with `GEMINI_MAX_ATTEMPTS`, `GEMINI_RETRY_BASE_SECONDS`, `GEMINI_RETRY_MAX_SECONDS`, and `GEMINI_MIN_INTERVAL_SECONDS`.
 
 Each case records expected status, whether citations are required, quality criteria, and a review slot for a human sign-off. Use `--strict-review` to require a non-empty `reviewed_by` value for every case; the dry run prints a warning while reviews are still pending.
 

@@ -33,6 +33,16 @@ python scripts/run_launch_set.py --output extraction/evals/reports/launch.json
 
 The runner checks expected status and citation presence, records latency, and leaves a `review` slot for human sign-off. It is not a semantic judge; use the answer-quality suite or a human review for wording and factual accuracy.
 
+Gemini free-tier keys allow about 15 generation requests per minute. The launch runner therefore paces Gemini generation calls (default 4.5s between calls) and retries transient 429/5xx responses using the delay the provider suggests. Use `--min-interval 0` for a paid tier, or `--min-interval 2` to run faster while still throttling. The same behavior can be configured through `GEMINI_MAX_ATTEMPTS`, `GEMINI_RETRY_BASE_SECONDS`, `GEMINI_RETRY_MAX_SECONDS`, and `GEMINI_MIN_INTERVAL_SECONDS` in `.streamlit/secrets.toml` or the environment.
+
+Both live runners (`run_launch_set.py` and `run_comparison_set.py`) accept `--secrets PATH` (defaulting to `.streamlit/secrets.toml` when present) and `--no-secrets`. Environment variables take precedence, so a local run can target the same Gemini + Qdrant configuration as the deployed app without exporting every value manually.
+
+To run against local Ollama + Chroma instead, disable the secrets file and select the local backend:
+
+```bash
+LLM_PROVIDER=ollama VECTOR_BACKEND=chroma python scripts/run_launch_set.py --no-secrets
+```
+
 ## Comparison set
 
 `comparison_set.json` is a separate 10-case set for the comics-vs-MCU workflow. It covers both-sided comparisons, one-sided `partial` cases, an out-of-scope question, and year/coverage gaps. Validate it in CI or run it against a live model:

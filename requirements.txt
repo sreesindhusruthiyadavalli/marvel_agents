@@ -3,7 +3,5 @@ chromadb>=0.5
 google-genai>=1.0
 qdrant-client>=1.12
 tomli>=2.0; python_version < "3.11"
-#deep-eval>=2.0
 streamlit>=1.49
 pydantic>=2.0
-pytest>=8.0
