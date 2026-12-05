@@ -31,6 +31,7 @@ class Router:
         "Doctor Strange": r"\b(?:doctor strange|dr\.? strange|stephen strange)\b",
         "Wolverine": r"\b(?:wolverine|logan)\b",
         "Thor": r"\b(?:thor|odinson)\b",
+        "Loki": r"\b(?:loki|loki laufeyson)\b",
         "Black Panther": r"\b(?:black panther|t'challa)\b",
         "Wasp": r"\b(?:wasp|janet van dyne)\b",
         "Invisible Woman": r"\b(?:invisible woman|sue storm|susan storm)\b",
@@ -67,6 +68,18 @@ class Router:
         self._scope_cache = {}
         self._parse_cache = {}
 
+    MARVEL_CUES = re.compile(
+        r"\b(?:marvel|mcu|avengers|x-?men|mutants?|comics?|earth-\d+|asgard|wakanda|kree|skrull)\b",
+        re.IGNORECASE,
+    )
+
+    def _mentions_known_character(self, question: str) -> bool:
+        q_lower = question.lower()
+        return any(
+            re.search(pattern, q_lower)
+            for pattern in self.CHARACTER_PATTERNS.values()
+        )
+
     def is_marvel_related(self, question: str) -> bool:
         """Return True only when the requested answer is about Marvel Comics/MCU."""
         if question in self._scope_cache:
@@ -86,6 +99,16 @@ class Router:
             temperature=0.0,
         )
         in_scope = result.strip().upper() == "IN_SCOPE"
+        # The classifier can be overly conservative on compound questions such
+        # as "comics vs. MCU in 1965". A known Marvel character plus an
+        # explicit Marvel cue is enough to keep the request in scope; the
+        # grounded workflow will still refuse when the corpus cannot answer.
+        if (
+            not in_scope
+            and self.MARVEL_CUES.search(question)
+            and self._mentions_known_character(question)
+        ):
+            in_scope = True
         self._scope_cache[question] = in_scope
         return in_scope
     

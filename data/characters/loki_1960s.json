@@ -1,0 +1,57 @@
+{
+  "entity": "Loki Laufeyson",
+  "era": "1962-1969",
+  "first_appearance": "Journey into Mystery #85 (1962)",
+  "key_issues": [
+    "Journey into Mystery #85-125 (1962-1966)",
+    "Thor #126-173 (1966-1969)",
+    "Avengers #1 (1963)"
+  ],
+  "gender": "male",
+  "role": "villain",
+  "supports": [],
+  "tags": [
+    "asgardian",
+    "trickster",
+    "illusion",
+    "norse-mythology",
+    "foster-brother",
+    "villain"
+  ],
+  "universe": "comics",
+  "continuity": "earth-616",
+  "team": "",
+  "personality": {
+    "traits": [
+      "Foster brother of Thor, raised alongside him by Odin",
+      "Master of illusion, shape-shifting, and deception",
+      "Jealous of Thor's status and Odin's favor",
+      "Theatrical, mocking, and endlessly scheming",
+      "Physically weaker than Thor but dangerous through planning"
+    ],
+    "speech_patterns": [
+      "Silky, mocking, and formal",
+      "Taunts Thor about honor and worthiness",
+      "Uses grandiose threats and riddles"
+    ],
+    "decision_making": [
+      "Prefers manipulation to open combat",
+      "Targets Thor's friends and reputation to wound him",
+      "Escapes or reverses defeat rather than accepting it",
+      "Treats every alliance as temporary"
+    ]
+  },
+  "relationships_in_era": {
+    "Thor": "Foster brother and chief rival; Loki's envy is the engine of many plots",
+    "Odin": "Resents Odin's favor toward Thor and the limits placed on him",
+    "Avengers": "Manipulates events from behind the scenes rather than joining them"
+  },
+  "political_lens": "In the 1960s Loki is a Cold War-style hidden enemy inside the household: the trusted insider who turns out to be plotting. His schemes are dynastic and personal, driven by jealousy over Asgard's succession, rather than modern geopolitical ideology. Reading him only through the MCU's sympathetic antihero arc misses the earlier, more straightforward villain.",
+  "what_he_cannot_do": [
+    "Cannot reference the MCU's sympathetic Loki, the TVA, Sylvie, variants, or 'glorious purpose'",
+    "Cannot reference modern comics such as Kid Loki, Agent of Asgard, or Loki: Agent of Asgard",
+    "Cannot make him a hero or a misunderstood freedom fighter in 1960s stories",
+    "Cannot give him a biological relationship to Thor; in this era he is Odin's foster son",
+    "Cannot reference the Infinity Stones or modern multiverse rules"
+  ]
+}

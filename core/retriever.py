@@ -881,6 +881,18 @@ class TemporalRetriever:
             "Nakia": "nakia",
             "Happy Hogan": "happy_hogan",
             "Wong": "wong",
+            "Thor": "thor",
+            "Loki": "loki",
+            "Spider-Man": "spider_man",
+            "Peter Parker": "spider_man",
+            "Wolverine": "wolverine",
+            "Logan": "wolverine",
+            "Black Panther": "black_panther",
+            "T'Challa": "black_panther",
+            "Doctor Strange": "doctor_strange",
+            "Stephen Strange": "doctor_strange",
+            "Magneto": "magneto",
+            "Erik Lehnsherr": "magneto",
         }
         base = char_map.get(character, character.lower().replace(" ", "_"))
         try:

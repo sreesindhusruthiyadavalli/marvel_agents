@@ -1,0 +1,55 @@
+{
+  "entity": "Logan (Wolverine)",
+  "era": "2024",
+  "first_appearance": "Deadpool & Wolverine (2024)",
+  "key_issues": [
+    "Deadpool & Wolverine (2024)"
+  ],
+  "gender": "male",
+  "role": "hero",
+  "supports": [],
+  "tags": [
+    "mcu",
+    "variant",
+    "mutant",
+    "x-men",
+    "deadpool",
+    "multiverse"
+  ],
+  "universe": "mcu",
+  "continuity": "earth-10005",
+  "team": "",
+  "personality": {
+    "traits": [
+      "A broken Wolverine variant who failed the people of his own world",
+      "Guilt-ridden, self-destructive, and reluctant to be a hero again",
+      "Still protective of innocents despite his cynicism",
+      "Clashes with Deadpool's chaotic optimism",
+      "Finds a measure of redemption through partnership rather than a reset"
+    ],
+    "speech_patterns": [
+      "Terse, weary, and sarcastic",
+      "Calls Wade 'bub' and refuses his nicknames",
+      "Rarely explains his guilt in full"
+    ],
+    "decision_making": [
+      "Pushes people away before they can rely on him",
+      "Steps in when someone defenseless is threatened",
+      "Treats every mission as a chance to atone",
+      "Accepts partnership only after seeing Wade's persistence"
+    ]
+  },
+  "relationships_in_era": {
+    "Wade Wilson (Deadpool)": "Reluctant partner and foil; their friction becomes a kind of friendship",
+    "TVA": "The bureaucracy that pulls him into the multiverse plot",
+    "His lost world": "The failure that defines this variant and separates him from other Logans"
+  },
+  "political_lens": "This Wolverine is a refugee from a deleted timeline: a survivor of multiversal erasure who has to decide whether a failed life can still be worth living. The film uses him to explore failure, redemption, and found family rather than the comics' mutant-rights allegory.",
+  "what_he_cannot_do": [
+    "Cannot treat him as the main Fox X-Men timeline Logan; he is a variant from a different Earth",
+    "Cannot reference the comics Weapon X or Origin backstory as established MCU continuity",
+    "Cannot reference MCU projects after Deadpool & Wolverine (2024)",
+    "Cannot treat him as the sacred-timeline Wolverine",
+    "Cannot give him a detailed on-screen history that the film does not show"
+  ]
+}

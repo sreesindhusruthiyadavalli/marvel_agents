@@ -64,6 +64,19 @@ def check_profile_lookup() -> list[str]:
         ("She-Hulk", "1980s", "she_hulk_1980s.json"),
         ("Pepper Potts", "2010s", "pepper_potts_2010s.json"),
         ("X-Men", "1963-1969", "xmen_1960s.json"),
+        ("Thor", "1960s", "thor_1960s.json"),
+        ("Loki", "1960s", "loki_1960s.json"),
+        ("Spider-Man", "1960s", "spider_man_1960s.json"),
+        ("Wolverine", "1970s", "wolverine_1970s.json"),
+        ("Black Panther", "1960s", "black_panther_1960s.json"),
+        ("Doctor Strange", "1960s", "doctor_strange_1960s.json"),
+        ("Magneto", "1960s", "magneto_1960s.json"),
+        ("Thor", "2010s", "thor_2010s.json"),
+        ("Spider-Man", "2010s", "spider_man_2010s.json"),
+        ("Black Panther", "2010s", "black_panther_2010s.json"),
+        ("Doctor Strange", "2010s", "doctor_strange_2010s.json"),
+        ("Loki", "2010s", "loki_2010s.json"),
+        ("Wolverine", "2024", "wolverine_2020s.json"),
     ]
     failures = []
     for character, era, expected in checks:

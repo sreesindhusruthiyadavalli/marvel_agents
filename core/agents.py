@@ -272,25 +272,33 @@ class MarvelQAOrchestrator:
         evidence: list[dict[str, Any]],
         limit: int = 2,
     ) -> list[dict[str, Any]]:
-        """Keep the records that actually mention the question's subject.
+        """Keep the records whose title actually names the question's subject.
 
         Vector search returns related neighbours; comparison answers work best
         with a small, focused set per universe rather than a long noisy list.
+        Matching only the entity/source title avoids treating an incidental
+        mention inside a record's body (or tags) as evidence for that subject.
         """
         terms = cls._question_terms(question)
         if not terms or not evidence:
             return evidence[:limit]
         scored = []
         for index, item in enumerate(evidence):
+            # Era records are context, not subject evidence; their fallback
+            # "entity" is a long list of comics and can cause false matches.
+            if item.get("source_type") == "era":
+                continue
             haystack = " ".join(
                 str(item.get(field, ""))
-                for field in ("entity", "source_title", "text", "era")
+                for field in ("entity", "source_title")
             ).lower()
             score = sum(
                 1 for term in terms
                 if re.search(rf"\b{re.escape(term)}\b", haystack)
             )
             scored.append((score, -index, item))
+        if not scored:
+            return []
         scored.sort(key=lambda entry: (entry[0], entry[1]), reverse=True)
         best_score = scored[0][0]
         if best_score == 0:

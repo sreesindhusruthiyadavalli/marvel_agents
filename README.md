@@ -44,19 +44,24 @@ Character records now carry:
 
 - `universe`: `comics` or `mcu`
 - `continuity`: `earth-616` or `mcu-sacred-timeline`
-- `role`: `hero` or `supporting`
+- `role`: `hero`, `villain`, or `supporting`
 - `gender`: `female`, `male`, or `mixed` for team records
 - `supports`: the heroes a supporting character works with
 - `tags`: retrieval-friendly descriptors
 
-Current coverage: **43 character records**, including **20 female hero records** and **14 supporting roles**, plus 7 era files, 9 arcs, and 14 comic-to-social-issue links.
+Current coverage: **56 character records**, including **39 heroes (20 female)**, **15 supporting roles**, and **2 villains**, plus 7 era files, 9 arcs, and 14 comic-to-social-issue links.
 
-The expansion adds female heroes across the 1960s-2020s and supporting characters who made male heroes' visible work possible:
+The expansion adds female heroes across the 1960s-2020s, high-demand comics characters, MCU counterparts, and supporting characters who made male heroes' visible work possible:
+
+- **High-demand comics characters:** Thor, Spider-Man, Wolverine, Black Panther, Doctor Strange, Loki, Magneto
+- **High-demand MCU characters:** Thor, Spider-Man, Black Panther, Doctor Strange, Loki, Wolverine (the Deadpool & Wolverine variant)
 
 - **Comics heroes:** Wasp, Invisible Woman, Jean Grey, Scarlet Witch, Black Widow, Storm, Carol Danvers, Valkyrie, She-Hulk, Kitty Pryde, Rogue, Monica Rambeau
 - **MCU heroes:** Black Widow, Scarlet Witch, Captain Marvel, Okoye, Shuri, Hope van Dyne, Kamala Khan, Monica Rambeau
 - **Comics supporting:** Pepper Potts, Peggy Carter, Jane Foster, Mary Jane Watson, Gwen Stacy, Betty Ross
 - **MCU supporting:** Pepper Potts, Peggy Carter, Jane Foster, Darcy Lewis, MJ, Nakia, Happy Hogan, Wong
+
+Magneto has no MCU film appearance in this corpus, so MCU-filtered Magneto questions return `not_covered` for Q&A and `partial` for comparisons. Wolverine's MCU entry is the `Deadpool & Wolverine` variant, not the main Fox X-Men timeline.
 
 After changing the JSON corpus, run `python scripts/build_index.py`, or let the **Rebuild vector index** GitHub Action update Qdrant on push.
 

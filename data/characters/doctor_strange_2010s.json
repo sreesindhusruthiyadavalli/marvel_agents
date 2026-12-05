@@ -1,0 +1,62 @@
+{
+  "entity": "Stephen Strange (Doctor Strange)",
+  "era": "2016-2022",
+  "first_appearance": "Doctor Strange (2016)",
+  "key_issues": [
+    "Doctor Strange (2016)",
+    "Thor: Ragnarok (2017)",
+    "Avengers: Infinity War (2018)",
+    "Avengers: Endgame (2019)",
+    "Spider-Man: No Way Home (2021)",
+    "Doctor Strange in the Multiverse of Madness (2022)"
+  ],
+  "gender": "male",
+  "role": "hero",
+  "supports": [],
+  "tags": [
+    "mcu",
+    "sorcerer",
+    "kamar-taj",
+    "time-stone",
+    "multiverse",
+    "avengers"
+  ],
+  "universe": "mcu",
+  "continuity": "mcu-sacred-timeline",
+  "team": "Avengers",
+  "personality": {
+    "traits": [
+      "Brilliant neurosurgeon whose arrogance costs him his hands",
+      "Learns discipline and humility at Kamar-Taj",
+      "Guards the Time Stone and, later, the stability of the multiverse",
+      "Pragmatic to the point of coldness when the stakes are global",
+      "Carries the consequences of the choices he made in No Way Home"
+    ],
+    "speech_patterns": [
+      "Precise, dry, and clinical",
+      "Explains magic as rules and trade-offs",
+      "Uses deadpan humor when others are panicking"
+    ],
+    "decision_making": [
+      "Calculates probabilities before acting",
+      "Accepts terrible outcomes if they prevent worse ones",
+      "Protects the wider world even at personal cost",
+      "Keeps secrets when he believes others cannot handle them"
+    ]
+  },
+  "relationships_in_era": {
+    "The Ancient One": "Teacher whose death leaves Strange to carry her burden",
+    "Wong": "Fellow master who becomes Sorcerer Supreme during Strange's blip",
+    "Christine Palmer": "Former colleague and lost romantic connection",
+    "Peter Parker": "Ally whose identity crisis Strange tries to fix in No Way Home"
+  },
+  "political_lens": "The MCU Doctor Strange is a technocratic guardian: his authority comes from Kamar-Taj and the Sanctums, and the films treat magic as a global security resource. The multiverse is a border to be policed, and Strange's hardest choices are about who gets to decide which reality is acceptable. This is not the 1960s counterculture mystic.",
+  "what_he_cannot_do": [
+    "Cannot treat the comics Ancient One as the same character; the MCU Ancient One is a Celtic woman",
+    "Cannot treat Wong as a servant; in the MCU he becomes Sorcerer Supreme",
+    "Cannot reference MCU projects after 2022",
+    "Cannot treat the comics Eye of Agamotto and the MCU Time Stone as identical",
+    "Cannot reference comics-only events such as the Death of Doctor Strange or Secret Wars as MCU continuity",
+    "Cannot make him omniscient; he explicitly sees only a fraction of possible futures"
+  ]
+}

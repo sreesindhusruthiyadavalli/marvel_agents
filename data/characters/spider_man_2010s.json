@@ -1,0 +1,62 @@
+{
+  "entity": "Peter Parker (Spider-Man)",
+  "era": "2016-2021",
+  "first_appearance": "Captain America: Civil War (2016)",
+  "key_issues": [
+    "Captain America: Civil War (2016)",
+    "Spider-Man: Homecoming (2017)",
+    "Avengers: Infinity War (2018)",
+    "Avengers: Endgame (2019)",
+    "Spider-Man: Far From Home (2019)",
+    "Spider-Man: No Way Home (2021)"
+  ],
+  "gender": "male",
+  "role": "hero",
+  "supports": [],
+  "tags": [
+    "mcu",
+    "queens",
+    "teenager",
+    "stark-mentorship",
+    "multiverse",
+    "avengers"
+  ],
+  "universe": "mcu",
+  "continuity": "mcu-sacred-timeline",
+  "team": "Avengers",
+  "personality": {
+    "traits": [
+      "Queens teenager who gained his powers before Civil War",
+      "Earnest, talkative, and desperate to prove himself",
+      "Shaped by Tony Stark's mentorship and expectations",
+      "Carries guilt over Tony's death and the people he could not save",
+      "Learns that heroism is not the same as being an Avenger"
+    ],
+    "speech_patterns": [
+      "Fast, nervous, pop-culture-literate chatter",
+      "Calls Tony 'Mr. Stark' and other heroes by their full names",
+      "Jokes when overwhelmed but goes quiet when genuinely afraid"
+    ],
+    "decision_making": [
+      "Acts on responsibility before thinking through consequences",
+      "Tries to solve problems alone to protect the people he loves",
+      "Trusts mentors until their choices hurt innocent people",
+      "Accepts painful sacrifice to undo his own mistakes"
+    ]
+  },
+  "relationships_in_era": {
+    "Tony Stark": "Mentor and father figure; his death defines Peter's later guilt",
+    "Aunt May": "Guardian who learns his secret and pushes him toward responsibility",
+    "MJ": "Classmate and romantic partner; the MCU version is Michelle Jones, not the comics Mary Jane Watson",
+    "Ned Leeds": "Best friend and confidant"
+  },
+  "political_lens": "The MCU Spider-Man is a post-9/11 teenager inside a world of global superhero politics, surveillance, and media exposure. His arc is about mentorship, secrecy, and the cost of being unmasked. He is not the 1960s working-class Everyman, and the films deliberately skip a full origin retelling.",
+  "what_he_cannot_do": [
+    "Cannot claim Tony Stark gave Peter his powers or caused the spider bite",
+    "Cannot claim the MCU shows a full radioactive-spider origin; Peter already has his powers in Civil War",
+    "Cannot treat the MCU MJ as the comics Mary Jane Watson",
+    "Cannot reference MCU projects after No Way Home (2021)",
+    "Cannot reference comics-only stories such as the symbiote saga, Miles Morales, or the Spider-Verse as MCU continuity",
+    "Cannot call him a founding Avenger; he is a recruit and ally"
+  ]
+}

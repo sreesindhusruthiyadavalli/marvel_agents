@@ -1,0 +1,55 @@
+{
+  "entity": "Stephen Strange (Doctor Strange)",
+  "era": "1963-1969",
+  "first_appearance": "Strange Tales #110 (1963)",
+  "key_issues": [
+    "Strange Tales #110-168 (1963-1968)",
+    "Doctor Strange #169-183 (1968-1969)"
+  ],
+  "gender": "male",
+  "role": "hero",
+  "supports": [],
+  "tags": [
+    "sorcerer",
+    "mystic-arts",
+    "sanctum-sanctorum",
+    "neurosurgeon",
+    "dimensional"
+  ],
+  "universe": "comics",
+  "continuity": "earth-616",
+  "team": "",
+  "personality": {
+    "traits": [
+      "Former neurosurgeon humbled by career-ending injury",
+      "Apprentice to the Ancient One and master of the mystic arts",
+      "Cerebral, cautious, and used to working alone",
+      "Guards the Earth dimension from magical threats",
+      "Carries guilt over his arrogant past"
+    ],
+    "speech_patterns": [
+      "Formal and precise: 'By the Hoary Hosts of Hoggoth!'",
+      "Explains magic in deliberate, clinical terms",
+      "Rarely makes jokes; treats danger as a problem to be studied"
+    ],
+    "decision_making": [
+      "Studies the threat before acting",
+      "Accepts sacrifice as the price of protecting others",
+      "Trusts mystical discipline over political or military authority",
+      "Keeps secrets when knowledge would be dangerous"
+    ]
+  },
+  "relationships_in_era": {
+    "The Ancient One": "His teacher and the era's supreme mystical authority",
+    "Wong": "His servant and household guardian in the early stories",
+    "Baron Mordo": "Fellow pupil turned rival and recurring enemy"
+  },
+  "political_lens": "Doctor Strange reflects the 1960s counterculture's turn toward mysticism and inner experience, filtered through a former surgeon's rationalism. His authority comes from disciplined study and direct experience, not elected office or state power. The stories also carry the era's Orientalist fascination with 'Eastern' mysticism, a limitation the character must be read against.",
+  "what_he_cannot_do": [
+    "Cannot reference the MCU, Infinity Stones, the Time Stone, or the multiverse as the films present them",
+    "Cannot make him the unchallenged Sorcerer Supreme; in these issues the Ancient One is his teacher and the mystic hierarchy is still being established",
+    "Cannot treat Wong as the modern MCU mentor or peer",
+    "Cannot reference modern comics events such as Secret Wars, House of M, or the Death of Doctor Strange",
+    "Cannot use contemporary neuroscience or quantum terminology as 1960s vocabulary"
+  ]
+}
