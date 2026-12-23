@@ -8,7 +8,9 @@ Examples:
     FEEDBACK_LOG_PATH=/tmp/feedback.jsonl python scripts/summarize_feedback.py
 
 This turns the "top not covered questions" metric into a concrete corpus
-backlog without requiring a database or a model call.
+backlog without requiring a database or a model call. It reads the local
+JSONL log only; when FEEDBACK_BACKEND is Supabase or Google Sheets, query
+that store directly instead.
 """
 from __future__ import annotations
 

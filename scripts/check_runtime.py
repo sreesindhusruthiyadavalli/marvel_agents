@@ -6,12 +6,17 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core.agents import AnswerAgent, MarvelQAOrchestrator
-from core.feedback import record_feedback
+from core.feedback import (
+    feedback_destination,
+    record_feedback,
+    resolve_backend,
+)
 from core.runtime import CallTimeout, RateLimiter, TTLCache, run_with_timeout
 
 
@@ -67,6 +72,105 @@ def check_feedback() -> None:
         )
         assert saved, "feedback should be written"
         assert Path(os.environ["FEEDBACK_LOG_PATH"]).stat().st_size > 0
+
+
+def check_feedback_backends() -> None:
+    keys = [
+        "FEEDBACK_BACKEND",
+        "SUPABASE_URL",
+        "SUPABASE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_FEEDBACK_TABLE",
+        "GOOGLE_SHEET_WEBHOOK_URL",
+        "GOOGLE_SHEET_WEBHOOK_TOKEN",
+    ]
+    previous = {key: os.environ.get(key) for key in keys}
+    try:
+        for key in keys:
+            os.environ.pop(key, None)
+
+        assert resolve_backend() == "jsonl", "unconfigured auto should use JSONL"
+        destination = feedback_destination()
+        assert destination.persistent and not destination.session_only
+        assert destination.label
+
+        os.environ["FEEDBACK_BACKEND"] = "session"
+        assert feedback_destination().session_only
+        result = record_feedback(
+            mode="check",
+            question="Who is Storm?",
+            answer="",
+            rating="Helpful",
+        )
+        assert not result.saved and not result.persistent
+        assert result.backend == "session"
+
+        os.environ["FEEDBACK_BACKEND"] = "auto"
+        os.environ["SUPABASE_URL"] = "https://your-project.supabase.co"
+        os.environ["SUPABASE_KEY"] = "replace-with-your-supabase-key"
+        assert resolve_backend() == "jsonl", "placeholder credentials should be ignored"
+
+        os.environ["FEEDBACK_BACKEND"] = "supabase"
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["SUPABASE_KEY"] = "test-key"
+        assert resolve_backend() == "supabase"
+        assert feedback_destination().label == "Supabase"
+
+        os.environ["FEEDBACK_BACKEND"] = "google_sheet"
+        os.environ["GOOGLE_SHEET_WEBHOOK_URL"] = "https://example.test/exec"
+        assert resolve_backend() == "google_sheet"
+
+        os.environ["FEEDBACK_BACKEND"] = "auto"
+        assert resolve_backend() == "supabase", "auto should prefer Supabase"
+    finally:
+        for key in keys:
+            os.environ.pop(key, None)
+            if previous[key] is not None:
+                os.environ[key] = previous[key]
+
+
+def check_feedback_fallback() -> None:
+    class RejectedResponse:
+        status = 200
+        headers: dict = {}
+
+        def read(self) -> bytes:
+            return b'{"ok": false, "error": "unauthorized"}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args) -> bool:
+            return False
+
+    keys = ["FEEDBACK_BACKEND", "SUPABASE_URL", "SUPABASE_KEY", "FEEDBACK_LOG_PATH"]
+    previous = {key: os.environ.get(key) for key in keys}
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.environ.update(
+                FEEDBACK_BACKEND="supabase",
+                SUPABASE_URL="https://example.supabase.co",
+                SUPABASE_KEY="test-key",
+                FEEDBACK_LOG_PATH=str(Path(tmp) / "feedback.jsonl"),
+            )
+            with mock.patch(
+                "core.feedback._OPENER.open", return_value=RejectedResponse()
+            ):
+                result = record_feedback(
+                    mode="check",
+                    question="Who is Storm?",
+                    answer="",
+                    rating="Helpful",
+                )
+            assert result.saved and result.backend == "jsonl", result
+            assert result.persistent and "rejected" in result.detail.lower()
+            assert Path(os.environ["FEEDBACK_LOG_PATH"]).stat().st_size > 0
+        finally:
+            for key in keys:
+                os.environ.pop(key, None)
+                if previous[key] is not None:
+                    os.environ[key] = previous[key]
 
 
 class StubLLM:
@@ -156,6 +260,8 @@ def main() -> int:
     check_limiter()
     check_timeout()
     check_feedback()
+    check_feedback_backends()
+    check_feedback_fallback()
     check_answer_contract()
     check_year_coverage()
     check_orchestrator_year_guard()
@@ -164,6 +270,8 @@ def main() -> int:
     print("  - per-session and daily limits")
     print("  - timeout wrapper and pass-through")
     print("  - JSONL feedback logging")
+    print("  - feedback backend selection and session-only mode")
+    print("  - feedback fallback when a persistent backend rejects a write")
     print("  - grounded answer citation contract")
     print("  - year coverage guard")
     return 0

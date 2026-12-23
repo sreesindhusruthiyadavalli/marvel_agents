@@ -136,12 +136,28 @@ The app applies guardrails around every model-backed request:
 - **Per-session and daily limits:** `QUERY_LIMIT_PER_SESSION` (default `20`) and `DAILY_QUERY_LIMIT` (default `200`).
 - **Answer cache:** repeated questions are served from an in-memory TTL cache (`CACHE_TTL_SECONDS`, `CACHE_MAX_ENTRIES`) keyed by mode, question, filters, and corpus fingerprint.
 - **Timeouts and fallbacks:** `QUERY_TIMEOUT_SECONDS` and `LLM_TIMEOUT_SECONDS` bound model calls; failures show a friendly message and leave the timeline usable.
-- **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. Entries append to `feedback/feedback.jsonl`, or the path in `FEEDBACK_LOG_PATH`. Hosted read-only filesystems fall back to session-only feedback. Summarize the log with `python scripts/summarize_feedback.py` to see ratings by mode, top not-helpful questions, topic requests, and recent comments.
+- **Feedback:** both Q&A modes have a thumbs up/down and "what was missing?" form. The storage backend is chosen with `FEEDBACK_BACKEND`: `supabase`, `google_sheet`, `jsonl` (append to `FEEDBACK_LOG_PATH`, default `feedback/feedback.jsonl`), `session` (explicitly session-only), or `auto` (default: Supabase if configured, then Google Sheet, then JSONL). A write that cannot reach its backend falls back to the local log, then to session-only, and the form labels where the entry actually went. Summarize the local log with `python scripts/summarize_feedback.py` to see ratings by mode, top not-helpful questions, topic requests, and recent comments.
 - **Observability:** each request logs mode, status, cache hit, evidence count, latency, and applied filters. Questions and answers are not logged.
 - **Coverage guard:** a question that names a specific year must be covered by a character or arc record; otherwise the app returns `not_covered` instead of borrowing a nearby era.
 - **Prebuilt index:** `python scripts/build_index.py` incrementally refreshes the vector index ahead of a deployment. It loads `.streamlit/secrets.toml` when present, so a local run targets the same Gemini/Qdrant configuration as the deployed app; explicit environment variables take precedence. Unchanged records reuse their vectors, and the new index is swapped in only after it is complete. Use `--force` (or `--full`) to re-embed everything.
 
 All of these settings can also be provided as Streamlit secrets.
+
+### Feedback storage
+
+`core/feedback.py` supports three persistent destinations, so feedback is not lost when a hosted filesystem is read-only:
+
+| `FEEDBACK_BACKEND` | Configuration | Behavior |
+| --- | --- | --- |
+| `supabase` | `SUPABASE_URL`, `SUPABASE_KEY` (or `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY`), `SUPABASE_FEEDBACK_TABLE` (default `feedback`) | Inserts one row through the Supabase REST API. |
+| `google_sheet` | `GOOGLE_SHEET_WEBHOOK_URL`, optional `GOOGLE_SHEET_WEBHOOK_TOKEN` | POSTs the entry as JSON to a Google Apps Script web app that appends a row. |
+| `jsonl` | `FEEDBACK_LOG_PATH` | Appends to a local JSONL file (the default for local development). |
+| `session` | none | Deliberately session-only; the UI says so before submission. |
+| `auto` (default) | — | Picks Supabase, then Google Sheet, then JSONL. |
+
+A failing backend falls back to the local JSONL log, then to session-only, and the form tells the user which one was used. `FEEDBACK_TIMEOUT_SECONDS` (default `10`) bounds the HTTP write.
+
+For Supabase, run [`scripts/supabase_feedback.sql`](scripts/supabase_feedback.sql) to create the `feedback` table, then allow inserts for the configured key. For Google Sheets, deploy [`scripts/google_sheet_feedback.gs`](scripts/google_sheet_feedback.gs) as a web app that appends the JSON body (and checks `token` when configured); the client preserves the POST body across the Apps Script 302 redirect and treats a JSON `{"ok": false}` response as a failed write.
 
 ## Hosted deployment
 

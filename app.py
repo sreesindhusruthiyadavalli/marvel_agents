@@ -14,7 +14,7 @@ from core.retriever import TemporalRetriever
 from core.router import Router
 from core.reasoner import CounterfactualReasoner
 from core.agents import MarvelQAOrchestrator
-from core.feedback import record_feedback
+from core.feedback import feedback_destination, record_feedback
 from core.runtime import CallTimeout, RateLimiter, TTLCache, run_with_timeout
 
 LOGGER = logging.getLogger(__name__)
@@ -43,8 +43,11 @@ def load_streamlit_secrets():
         "VECTOR_BACKEND", "QDRANT_URL", "QDRANT_API_KEY", "QDRANT_COLLECTION",
         "QUERY_LIMIT_PER_SESSION", "DAILY_QUERY_LIMIT", "CACHE_TTL_SECONDS",
         "CACHE_MAX_ENTRIES", "QUERY_TIMEOUT_SECONDS", "LLM_TIMEOUT_SECONDS",
-        "FEEDBACK_LOG_PATH", "LOG_LEVEL",
-        "OLLAMA_MODEL", "OLLAMA_BASE_URL",
+        "FEEDBACK_LOG_PATH", "FEEDBACK_BACKEND", "FEEDBACK_TIMEOUT_SECONDS",
+        "SUPABASE_URL", "SUPABASE_KEY", "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_ANON_KEY", "SUPABASE_FEEDBACK_TABLE",
+        "GOOGLE_SHEET_WEBHOOK_URL", "GOOGLE_SHEET_WEBHOOK_TOKEN",
+        "LOG_LEVEL", "OLLAMA_MODEL", "OLLAMA_BASE_URL",
     )
     # Accessing st.secrets can copy every secret into os.environ. Snapshot explicit
     # local values first so `LLM_PROVIDER=ollama streamlit run app.py` still works.
@@ -204,14 +207,49 @@ def run_counterfactual(question: str) -> dict:
     }
 
 
+def render_feedback_destination() -> None:
+    """Tell the user up front whether feedback persists on this deployment."""
+    destination = feedback_destination()
+    if destination.session_only:
+        st.caption(
+            "ℹ️ **Session-only feedback:** submissions stay in this browser "
+            "session and are not stored permanently. Set `FEEDBACK_BACKEND` "
+            "to `supabase`, `google_sheet`, or `jsonl` to persist them."
+        )
+    elif destination.backend == "jsonl":
+        st.caption(
+            "💾 **Saved locally:** feedback is appended to "
+            f"`{os.getenv('FEEDBACK_LOG_PATH', 'feedback/feedback.jsonl')}`. "
+            "On a read-only hosted filesystem this falls back to session-only."
+        )
+    else:
+        st.caption(f"💾 **Saved permanently:** feedback is sent to {destination.label}.")
+
+
+def render_feedback_result(result) -> None:
+    if not result.saved:
+        st.caption(
+            "ℹ️ Feedback was submitted, but this deployment is session-only; "
+            "it was not stored permanently."
+        )
+        if result.detail:
+            st.caption(result.detail)
+        return
+    st.caption(f"✅ Feedback saved to {result.label}.")
+    if result.detail:
+        st.caption(result.detail)
+
+
 def render_feedback(mode: str, question: str, answer: str) -> None:
     digest = hashlib.sha256(f"{mode}|{question}".encode("utf-8")).hexdigest()[:12]
-    submitted_key = f"feedback_submitted_{digest}"
-    if st.session_state.get(submitted_key):
-        st.caption("✅ Feedback recorded for this question.")
+    result_key = f"feedback_result_{digest}"
+    previous = st.session_state.get(result_key)
+    if previous is not None:
+        render_feedback_result(previous)
         return
 
     with st.expander("📝 Was this helpful?"):
+        render_feedback_destination()
         with st.form(f"feedback_form_{digest}", clear_on_submit=True):
             rating = st.radio(
                 "Rating",
@@ -226,7 +264,7 @@ def render_feedback(mode: str, question: str, answer: str) -> None:
             )
             submitted = st.form_submit_button("Send feedback")
             if submitted:
-                saved = record_feedback(
+                result = record_feedback(
                     mode=mode,
                     question=question,
                     answer=answer,
@@ -237,13 +275,18 @@ def render_feedback(mode: str, question: str, answer: str) -> None:
                         "index_version": getattr(retriever, "index_version", ""),
                     },
                 )
-                st.session_state[submitted_key] = True
-                if saved:
+                st.session_state[result_key] = result
+                if result.saved and result.persistent:
+                    st.success(f"Thanks — feedback saved to {result.label}.")
+                elif result.saved:
                     st.success("Thanks — feedback saved.")
                 else:
                     st.warning(
-                        "Thanks — feedback recorded for this session, but it could not be written to disk."
+                        "Thanks — this deployment is session-only, so the "
+                        "feedback was not stored permanently."
                     )
+                if result.detail:
+                    st.caption(result.detail)
 
 
 def _first_sentences(text: str, limit: int = 2) -> str:
@@ -273,11 +316,13 @@ def render_suggestions(
 
 def render_topic_request(question: str) -> None:
     digest = hashlib.sha256(f"topic|{question}".encode("utf-8")).hexdigest()[:12]
-    submitted_key = f"topic_request_submitted_{digest}"
-    if st.session_state.get(submitted_key):
-        st.caption("✅ Topic request recorded.")
+    result_key = f"topic_request_result_{digest}"
+    previous = st.session_state.get(result_key)
+    if previous is not None:
+        render_feedback_result(previous)
         return
     with st.expander("📬 Request this topic"):
+        render_feedback_destination()
         with st.form(f"topic_request_form_{digest}", clear_on_submit=True):
             note = st.text_area(
                 "What should the corpus cover? (optional)",
@@ -286,7 +331,7 @@ def render_topic_request(question: str) -> None:
             )
             submitted = st.form_submit_button("Send topic request")
             if submitted:
-                saved = record_feedback(
+                result = record_feedback(
                     mode="Coverage gap",
                     question=question,
                     answer="",
@@ -297,13 +342,18 @@ def render_topic_request(question: str) -> None:
                         "index_version": getattr(retriever, "index_version", ""),
                     },
                 )
-                st.session_state[submitted_key] = True
-                if saved:
+                st.session_state[result_key] = result
+                if result.saved and result.persistent:
+                    st.success(f"Thanks — the topic request was saved to {result.label}.")
+                elif result.saved:
                     st.success("Thanks — the topic request was saved.")
                 else:
                     st.warning(
-                        "Thanks — the topic request was recorded for this session."
+                        "Thanks — this deployment is session-only, so the topic "
+                        "request was not stored permanently."
                     )
+                if result.detail:
+                    st.caption(result.detail)
 
 
 def render_evidence_column(

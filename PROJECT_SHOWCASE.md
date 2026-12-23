@@ -85,7 +85,7 @@ The harness is the code surrounding the model calls: input handling, routing, re
 - Session-scoped question history, including which workflow produced each response.
 - Explicit out-of-scope feedback before the app attempts a full answer.
 - Runtime guardrails: per-session and daily query caps, a TTL answer cache, and timeout wrappers with friendly fallbacks.
-- Thumbs-up/down feedback with an optional comment, written to JSONL when the filesystem is writable, plus a summary script that turns the log into a ratings-by-mode and top-gaps report.
+- Thumbs-up/down feedback with an optional comment, stored in Supabase, a Google Sheet, or a local JSONL log (with an explicit session-only label when no backend is available), plus a summary script that turns the local log into a ratings-by-mode and top-gaps report.
 - Structured request logs with mode, status, cache hit, evidence count, latency, and filters, but no question or answer text.
 - A deterministic year-coverage guard that blocks year-specific questions when no character or arc record covers the named year, instead of borrowing a nearby era.
 - Schema-tolerant indexing for team profiles that store themes and members instead of an individual personality object.
@@ -131,7 +131,7 @@ A longer walkthrough is in [DEMO.md](DEMO.md).
 ## Résumé-ready description
 
 **Multiverse Mind Map — Marvel Comics + MCU Assistant**  
-Built a Streamlit assistant with a grounded, citation-checked Q&A workflow, a comics-vs-MCU comparison mode, and era-grounded counterfactual analysis. Implemented LLM-based topic routing, structured era and character extraction, and metadata-filtered ChromaDB retrieval over a 43-record curated JSON corpus. Designed task-specific prompts, a Scope → Evidence → Answer workflow, separate `[C#]`/`[M#]` comparison retrieval, citation validation, coverage-aware refusals, suggested follow-ups, per-session rate limits, caching, timeouts, feedback capture, and model-free CI checks; debugged database API and heterogeneous source-schema issues.
+Built a Streamlit assistant with a grounded, citation-checked Q&A workflow, a comics-vs-MCU comparison mode, and era-grounded counterfactual analysis. Implemented LLM-based topic routing, structured era and character extraction, and metadata-filtered ChromaDB retrieval over a 56-record curated JSON corpus. Designed task-specific prompts, a Scope → Evidence → Answer workflow, separate `[C#]`/`[M#]` comparison retrieval, citation validation, coverage-aware refusals, suggested follow-ups, per-session rate limits, caching, timeouts, feedback capture, and model-free CI checks; debugged database API and heterogeneous source-schema issues.
 
 ### Short résumé bullets
 
@@ -147,7 +147,7 @@ Built a Streamlit assistant with a grounded, citation-checked Q&A workflow, a co
 
 ## Current limitations and next steps
 
-- The indexed corpus is curated and small (43 character records plus era, arc, and link records); coverage depends on the JSON data present in the repository.
+- The indexed corpus is curated and small (56 character records plus era, arc, and link records); coverage depends on the JSON data present in the repository.
 - Grounded Q&A returns `not_covered` outside that corpus; it is not a complete Marvel encyclopedia and does not track new releases.
 - Topic classification and issue extraction rely on model output and can be wrong.
 - The regex-based character and era parser has limited coverage and uses defaults when details are absent.

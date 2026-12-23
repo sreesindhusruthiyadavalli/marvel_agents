@@ -90,7 +90,7 @@ Expected:
 
 ## Feedback prompt
 
-Ask the viewer to use the **Was this helpful?** form on one answer. Explain that entries go to `feedback/feedback.jsonl` locally and are session-only on read-only hosted filesystems.
+Ask the viewer to use the **Was this helpful?** form on one answer. Explain that feedback goes to the configured backend (`FEEDBACK_BACKEND`: Supabase, Google Sheet, or local `feedback/feedback.jsonl`); when none is configured, or the hosted filesystem is read-only, the form labels the entry session-only. Summarize local entries with `python scripts/summarize_feedback.py`.
 
 ## Launch-day checks
 
@@ -105,4 +105,4 @@ Ask the viewer to use the **Was this helpful?** form on one answer. Explain that
 - [ ] Human review sign-off recorded in both sets, then `--strict-review` passes.
 - [ ] `python scripts/summarize_feedback.py` runs and reports the current backlog.
 - [ ] One supported, one comparison, one unsupported, and one out-of-scope question on the deployed URL.
-- [ ] Feedback form saves locally or reports the session-only fallback.
+- [ ] Feedback form saves to the configured backend or clearly reports the session-only fallback.
