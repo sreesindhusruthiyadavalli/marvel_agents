@@ -275,6 +275,15 @@ def render_feedback(mode: str, question: str, answer: str) -> None:
                         "index_version": getattr(retriever, "index_version", ""),
                     },
                 )
+                st.session_state.setdefault("session_feedback", []).append(
+                    {
+                        "mode": mode,
+                        "question": question,
+                        "answer": answer,
+                        "rating": rating,
+                        "comment": comment,
+                    }
+                )
                 st.session_state[result_key] = result
                 if result.saved and result.persistent:
                     st.success(f"Thanks — feedback saved to {result.label}.")
@@ -341,6 +350,15 @@ def render_topic_request(question: str) -> None:
                         "backend": retriever.backend,
                         "index_version": getattr(retriever, "index_version", ""),
                     },
+                )
+                st.session_state.setdefault("session_feedback", []).append(
+                    {
+                        "mode": mode,
+                        "question": question,
+                        "answer": answer,
+                        "rating": rating,
+                        "comment": note,
+                    }
                 )
                 st.session_state[result_key] = result
                 if result.saved and result.persistent:
@@ -955,6 +973,50 @@ with tab5:
                 label = f"{label} · {item['era']}"
             with st.expander(f"{item['question']} ({label})"):
                 st.markdown(item["answer"])
+
+    st.divider()
+    feedback_entries = st.session_state.get("session_feedback", [])
+    st.subheader(f"📝 Session feedback ({len(feedback_entries)})")
+    if not feedback_entries:
+        st.caption("Feedback given on any tab appears here.")
+    else:
+        for index, entry in enumerate(list(feedback_entries)):
+            with st.expander(
+                f"{entry.get('rating','')} · {entry.get('mode','')} — "
+                f"{entry.get('question','')[:60]}",
+                expanded=False,
+            ):
+                st.markdown(f"**Mode:** {entry.get('mode','')}")
+                st.markdown(f"**Rating:** {entry.get('rating','')}")
+                st.markdown(f"**Question:** {entry.get('question','')}")
+                if entry.get("answer"):
+                    st.markdown(f"**Answer:** {entry.get('answer','')[:400]}")
+                if entry.get("comment"):
+                    st.markdown(f"**Comment:** {entry.get('comment','')}")
+        st.divider()
+        c1, c2 = st.columns(2)
+        with c1:
+            st.download_button(
+                "⬇️ Download session feedback (JSON)",
+                data=json.dumps(feedback_entries, ensure_ascii=False, indent=2),
+                file_name="session_feedback.json",
+                mime="application/json",
+                key="download_session_feedback_history",
+            )
+        with c2:
+            if st.button("💾 Save all to feedback/feedback.jsonl", key="save_session_feedback_history"):
+                try:
+                    from core.feedback import feedback_path
+                    path = feedback_path()
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open("a", encoding="utf-8") as handle:
+                        for entry in feedback_entries:
+                            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                    st.session_state["session_feedback"] = []
+                    st.success(f"Saved {len(feedback_entries)} entries to {path}.")
+                    st.rerun()
+                except OSError as exc:
+                    st.warning(f"Could not write file: {exc}")
 
 with st.sidebar:
     st.subheader("⚙️ Settings")
