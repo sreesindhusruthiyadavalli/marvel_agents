@@ -223,7 +223,7 @@ def render_feedback_destination() -> None:
             "On a read-only hosted filesystem this falls back to session-only."
         )
     else:
-        st.caption(f"💾 **Saved permanently:** feedback is sent to {destination.label}.")
+        st.caption("💾 **Saved permanently.**")
 
 
 def render_feedback_result(result) -> None:
@@ -235,7 +235,7 @@ def render_feedback_result(result) -> None:
         if result.detail:
             st.caption(result.detail)
         return
-    st.caption(f"✅ Feedback saved to {result.label}.")
+    st.caption("✅ Feedback saved.")
     if result.detail:
         st.caption(result.detail)
 
@@ -286,7 +286,7 @@ def render_feedback(mode: str, question: str, answer: str) -> None:
                 )
                 st.session_state[result_key] = result
                 if result.saved and result.persistent:
-                    st.success(f"Thanks — feedback saved to {result.label}.")
+                    st.success("Thanks — feedback saved.")
                 elif result.saved:
                     st.success("Thanks — feedback saved.")
                 else:
@@ -362,7 +362,7 @@ def render_topic_request(question: str) -> None:
                 )
                 st.session_state[result_key] = result
                 if result.saved and result.persistent:
-                    st.success(f"Thanks — the topic request was saved to {result.label}.")
+                    st.success("Thanks — the topic request was saved.")
                 elif result.saved:
                     st.success("Thanks — the topic request was saved.")
                 else:
